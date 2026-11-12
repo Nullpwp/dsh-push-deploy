@@ -37,7 +37,7 @@ window.__ModuleLoader__.load({
     }
 
     const CSS = `
-.pd-root { display:flex; flex-direction:column; gap:12px; width:100%; max-width:1120px; color:var(--dsw-alias-label-primary); font-size:13px; line-height:1.55; }
+.pd-root { display:flex; flex-direction:column; gap:16px; width:100%; max-width:1120px; color:var(--dsw-alias-label-primary); font-size:13px; line-height:1.55; }
 .pd-root-embedded { max-width:100%; }
 .pd-detail-section { display:flex; flex-direction:column; gap:12px; }
 .pd-detail-head { display:flex; flex-direction:column; gap:2px; }
@@ -46,32 +46,100 @@ window.__ModuleLoader__.load({
 .pd-head { display:flex; flex-direction:column; gap:3px; }
 .pd-title { margin:0; font-size:18px; font-weight:600; letter-spacing:-0.01em; }
 .pd-sub { margin:0; font-size:12px; color:var(--dsw-alias-label-secondary); }
-.pd-note { font-size:11px; color:var(--dsw-alias-label-secondary); }
-.pd-card { display:flex; flex-direction:column; gap:10px; padding:12px 14px; border:1px solid var(--dsw-alias-border-l1); border-radius:10px; background:var(--dsw-alias-bg-layer-1); }
+.pd-title-row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.pd-head-ws { max-width:360px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding:2px 8px; border:1px solid var(--dsw-alias-border-l1); border-radius:999px; color:var(--dsw-alias-label-secondary); font-size:11px; }
+.pd-section { display:flex; flex-direction:column; gap:12px; min-width:0; }
+.pd-section + .pd-section { padding-top:16px; border-top:1px solid var(--dsw-alias-border-l1); }
+.pd-section-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.pd-section-titlewrap { display:flex; flex-direction:column; gap:2px; min-width:0; }
+.pd-section-title { margin:0; font-size:15px; font-weight:600; line-height:22px; }
+.pd-section-sub { margin:0; font-size:12px; line-height:18px; color:var(--dsw-alias-label-secondary); }
+.pd-toolbar { display:flex; align-items:center; gap:8px; flex:1 1 320px; min-width:0; justify-content:flex-end; }
+.pd-toolbar .pd-select { flex:1 1 260px; max-width:420px; width:auto; min-width:0; }
+.pd-ws-path { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:11px; color:var(--dsw-alias-label-secondary); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pd-statusline { display:flex; flex-wrap:wrap; gap:8px; }
+.pd-statusitem { display:flex; flex-direction:column; gap:1px; flex:1 1 180px; min-width:0; padding:7px 10px; border:1px solid var(--dsw-alias-border-l1); border-radius:8px; background:var(--dsw-alias-bg-layer-1); color:var(--dsw-alias-label-primary); font:inherit; text-align:left; cursor:pointer; }
+.pd-statusitem:hover { border-color:var(--dsw-alias-brand-primary); }
+.pd-statusitem[data-ok="false"] .pd-statusvalue { color:var(--dsw-alias-label-secondary); }
+.pd-statuslabel { font-size:10px; font-weight:600; letter-spacing:.04em; color:var(--dsw-alias-label-secondary); text-transform:uppercase; }
+.pd-statusvalue { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:11px; }
+.pd-tabs { display:flex; gap:3px; padding:3px; border:1px solid var(--dsw-alias-border-l1); border-radius:10px; background:var(--dsw-alias-bg-layer-1); width:max-content; max-width:100%; overflow-x:auto; }
+.pd-tab { box-sizing:border-box; display:inline-flex; align-items:center; gap:6px; padding:6px 14px; border:1px solid transparent; border-radius:7px; background:transparent; color:var(--dsw-alias-label-secondary); font:inherit; font-size:12px; font-weight:500; cursor:pointer; white-space:nowrap; }
+.pd-tab:hover { color:var(--dsw-alias-label-primary); background:var(--dsw-alias-bg-layer-2); }
+.pd-tab.pd-tab-active { color:var(--dsw-alias-label-primary); background:var(--dsw-alias-bg-base); border-color:var(--dsw-alias-border-l1); }
+.pd-tab-dot { width:6px; height:6px; flex:none; border-radius:50%; background:var(--dsw-alias-state-success-primary); }
+.pd-tabpanel { display:flex; flex-direction:column; gap:12px; min-width:0; }
+.pd-tab-grid { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); gap:12px; align-items:start; }
+.pd-card { display:flex; flex-direction:column; gap:10px; min-width:0; padding:13px 14px; border:1px solid var(--dsw-alias-border-l1); border-radius:10px; background:var(--dsw-alias-bg-layer-1); }
 .pd-card-head { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
 .pd-card-title { margin:0; font-size:14px; font-weight:600; }
 .pd-card-heading { display:flex; align-items:flex-start; gap:8px; min-width:0; }
 .pd-card-titlewrap { display:flex; flex-direction:column; gap:2px; min-width:0; }
 .pd-card-sub { margin:0; font-size:11px; color:var(--dsw-alias-label-secondary); }
-.pd-title-row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
-.pd-head-ws { max-width:360px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding:2px 8px; border:1px solid var(--dsw-alias-border-l1); border-radius:999px; color:var(--dsw-alias-label-secondary); font-size:11px; }
-.pd-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
-.pd-summary-item { display:flex; flex-direction:column; gap:3px; min-width:0; padding:9px 11px; border:1px solid var(--dsw-alias-border-l1); border-radius:9px; background:var(--dsw-alias-bg-layer-1); }
-.pd-summary-ok { box-shadow:inset 2px 0 0 var(--dsw-alias-state-success-primary); }
-.pd-summary-warn { box-shadow:inset 2px 0 0 var(--dsw-alias-state-warn-primary); }
-.pd-summary-idle { box-shadow:inset 2px 0 0 var(--dsw-alias-border-l2); }
-.pd-summary-label { font-size:10px; font-weight:600; letter-spacing:.04em; color:var(--dsw-alias-label-secondary); text-transform:uppercase; }
-.pd-summary-value { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; }
-.pd-model-card { padding:11px 14px; gap:8px; }
-.pd-model-row { display:flex; align-items:flex-end; gap:10px; flex-wrap:wrap; }
-.pd-model-row .pd-field { flex:1 1 180px; min-width:0; }
-.pd-model-row .pd-field:last-of-type { flex:1 1 240px; }
-.pd-model-row .pd-btn { flex:none; }
-.pd-model-note { margin:0; color:var(--dsw-alias-label-secondary); font-size:11px; }
+.pd-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; min-width:0; }
+.pd-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; min-width:0; }
+.pd-grid-server { display:grid; grid-template-columns:minmax(0,2fr) minmax(90px,.7fr) minmax(0,1.2fr); gap:12px; min-width:0; }
+.pd-field { display:flex; flex-direction:column; gap:5px; min-width:0; }
+.pd-label { font-size:12px; font-weight:500; color:var(--dsw-alias-label-secondary); }
+.pd-hint { font-size:11px; line-height:1.45; color:var(--dsw-alias-label-secondary); opacity:.85; }
+.pd-field-invalid .pd-label { color:var(--dsw-alias-state-error-primary); }
+.pd-field-error { font-size:11px; line-height:1.45; color:var(--dsw-alias-state-error-primary); }
+.pd-input { box-sizing:border-box; width:100%; min-height:32px; padding:6px 9px; border:1px solid var(--dsw-alias-border-l1); border-radius:7px; background:var(--dsw-alias-bg-base); color:var(--dsw-alias-label-primary); font:inherit; font-size:13px; outline:none; transition:border-color .15s ease, box-shadow .15s ease; }
+.pd-input:focus { border-color:var(--dsw-alias-brand-primary); box-shadow:0 0 0 1px var(--dsw-alias-brand-primary); }
+.pd-input:disabled { opacity:.6; cursor:not-allowed; }
+.pd-input::placeholder { color:var(--dsw-alias-label-secondary); opacity:.6; }
+.pd-input[aria-invalid="true"] { border-color:var(--dsw-alias-state-error-primary); box-shadow:0 0 0 1px var(--dsw-alias-state-error-primary); }
+textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12px; line-height:1.5; }
+.pd-select { max-width:640px; }
+.pd-grow { flex:1 1 auto; min-width:0; width:auto; }
 .pd-mono { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
 .pd-span-2 { grid-column:1 / -1; }
-.pd-ws-toolbar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-.pd-ws-toolbar .pd-select { flex:1 1 320px; width:auto; min-width:0; }
+.pd-path { overflow-wrap:anywhere; }
+.pd-check { display:inline-flex; align-items:center; gap:8px; font-size:12px; color:var(--dsw-alias-label-secondary); cursor:pointer; }
+.pd-check input { width:14px; height:14px; margin:0; accent-color:var(--dsw-alias-brand-primary); }
+.pd-check:has(input:disabled) { opacity:.6; cursor:not-allowed; }
+.pd-btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; height:30px; padding:0 12px; border:1px solid var(--dsw-alias-border-l1); border-radius:7px; background:var(--dsw-alias-bg-layer-2); color:var(--dsw-alias-label-primary); font:inherit; font-size:12px; cursor:pointer; transition:border-color .15s ease, opacity .15s ease; white-space:nowrap; }
+.pd-btn:hover:not(:disabled) { border-color:var(--dsw-alias-border-l2); }
+.pd-btn:disabled { opacity:.5; cursor:not-allowed; }
+.pd-btn.pd-btn-small { height:26px; padding:0 9px; font-size:11px; }
+.pd-btn-primary { border-color:var(--dsw-alias-brand-primary); color:var(--dsw-alias-label-primary); font-weight:600; }
+.pd-btn-primary:hover:not(:disabled) { border-color:var(--dsw-alias-brand-primary); opacity:.88; }
+.pd-btn-danger { border-color:var(--dsw-alias-state-error-primary); color:var(--dsw-alias-state-error-primary); }
+.pd-btn-danger:hover:not(:disabled) { border-color:var(--dsw-alias-state-error-primary); opacity:.85; }
+.pd-btn:focus-visible, .pd-tab:focus-visible, .pd-statusitem:focus-visible, .pd-input:focus-visible, .pd-side-btn:focus-visible, .pd-task-badge:focus-visible, .pd-side-ws:focus-visible { outline:2px solid var(--dsw-alias-brand-primary); outline-offset:2px; }
+.pd-badge { display:inline-flex; align-items:center; padding:2px 8px; border:1px solid var(--dsw-alias-border-l1); border-radius:999px; font-size:11px; color:var(--dsw-alias-label-secondary); white-space:nowrap; }
+.pd-badge-ok { color:var(--dsw-alias-state-success-primary); border-color:var(--dsw-alias-state-success-primary); }
+.pd-badge-warn { color:var(--dsw-alias-state-warn-primary); border-color:var(--dsw-alias-state-warn-primary); }
+.pd-badge-idle { color:var(--dsw-alias-state-idle-primary); border-color:var(--dsw-alias-state-idle-primary); }
+.pd-alert { padding:8px 12px; border:1px solid var(--dsw-alias-border-l1); border-radius:8px; font-size:12px; overflow-wrap:anywhere; }
+.pd-alert-error { color:var(--dsw-alias-state-error-primary); border-color:var(--dsw-alias-state-error-primary); background:var(--dsw-alias-bg-layer-1); }
+.pd-alert-ok { color:var(--dsw-alias-state-success-primary); border-color:var(--dsw-alias-state-success-primary); background:var(--dsw-alias-bg-layer-1); }
+.pd-alert-warn { color:var(--dsw-alias-state-warn-primary); border-color:var(--dsw-alias-state-warn-primary); background:var(--dsw-alias-bg-layer-1); }
+.pd-note { margin:0; font-size:11px; color:var(--dsw-alias-label-secondary); }
+.pd-cred-compact { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:8px 10px; border:1px solid var(--dsw-alias-border-l1); border-radius:8px; background:var(--dsw-alias-bg-base); }
+.pd-cred-line { flex:1 1 180px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; }
+.pd-advanced { border:1px solid var(--dsw-alias-border-l1); border-radius:8px; background:var(--dsw-alias-bg-base); }
+.pd-advanced > summary { display:flex; align-items:center; gap:8px; padding:8px 10px; cursor:pointer; list-style:none; font-size:12px; color:var(--dsw-alias-label-secondary); }
+.pd-advanced > summary::-webkit-details-marker { display:none; }
+.pd-advanced > summary::before { content:'▸'; color:var(--dsw-alias-label-secondary); }
+.pd-advanced[open] > summary::before { content:'▾'; }
+.pd-advanced-body { display:flex; flex-direction:column; gap:10px; padding:10px; border-top:1px solid var(--dsw-alias-border-l1); }
+.pd-model-card { gap:9px; }
+.pd-model-row { display:flex; align-items:flex-end; gap:10px; flex-wrap:wrap; }
+.pd-model-row .pd-field { flex:1 1 180px; min-width:0; }
+.pd-model-row .pd-field:nth-of-type(2) { flex:1 1 220px; }
+.pd-model-row .pd-btn { flex:none; }
+.pd-model-note { margin:0; font-size:11px; color:var(--dsw-alias-label-secondary); }
+.pd-model-warn { color:var(--dsw-alias-state-warn-primary); }
+.pd-log-card { gap:8px; }
+.pd-log { margin:0; max-height:260px; overflow:auto; padding:9px 11px; border:1px solid var(--dsw-alias-border-l1); border-radius:8px; background:var(--dsw-alias-bg-base); color:var(--dsw-alias-label-primary); font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:11px; line-height:1.55; white-space:pre-wrap; overflow-wrap:anywhere; }
+.pd-empty { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:26px 16px; border:1px dashed var(--dsw-alias-border-l1); border-radius:10px; color:var(--dsw-alias-label-secondary); font-size:12px; text-align:center; }
+.pd-spinner { width:14px; height:14px; flex:none; border-radius:50%; border:2px solid var(--dsw-alias-border-l2); border-top-color:var(--dsw-alias-brand-primary); animation:pd-spin .8s linear infinite; }
+@keyframes pd-spin { to { transform:rotate(360deg); } }
+.pd-savebar { position:sticky; bottom:0; z-index:6; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:2px; padding:10px 12px; border:1px solid var(--dsw-alias-border-l1); border-radius:10px; background:var(--dsw-alias-bg-layer-1); box-shadow:0 -8px 24px rgba(0,0,0,.12); }
+.pd-savebar-state { display:flex; align-items:center; gap:8px; min-width:0; font-size:12px; color:var(--dsw-alias-label-secondary); }
+.pd-savebar-dirty { color:var(--dsw-alias-state-warn-primary); font-weight:500; }
+.pd-savebar-actions { display:flex; align-items:center; gap:8px; }
 .pd-header-actions { display:flex; align-items:center; gap:6px; position:relative; flex:none; }
 .pd-side-btn { display:inline-flex; align-items:center; justify-content:center; gap:4px; height:26px; padding:0 7px; border:1px solid var(--dsw-alias-border-l1); border-radius:6px; background:var(--dsw-alias-bg-layer-1); color:var(--dsw-alias-label-primary); font:inherit; font-size:11px; line-height:1; white-space:nowrap; cursor:pointer; }
 .pd-side-btn:hover:not(:disabled) { border-color:var(--dsw-alias-brand-primary); background:var(--dsw-alias-bg-layer-2); }
@@ -110,55 +178,10 @@ window.__ModuleLoader__.load({
 .pd-side-target { display:flex; flex-direction:column; gap:2px; padding:8px 9px; border:1px solid var(--dsw-alias-border-l1); border-radius:7px; background:var(--dsw-alias-bg-layer-1); }
 .pd-side-log { margin:0; max-height:240px; overflow:auto; padding:8px 9px; border:1px solid var(--dsw-alias-border-l1); border-radius:7px; background:var(--dsw-alias-bg-base); color:var(--dsw-alias-label-primary); font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:11px; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; }
 .pd-side-foot { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:8px; padding:8px 12px; border-top:1px solid var(--dsw-alias-border-l1); background:var(--dsw-alias-bg-layer-1); }
-@media (max-width:720px) { .pd-side-btn-label, .pd-task-text { display:none; } .pd-side-btn { width:26px; padding:0; } }
-.pd-ws-toolbar .pd-row { flex:none; }
-.pd-save-bar { flex-direction:row; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; }
-.pd-tabs { display:flex; gap:3px; padding:3px; border:1px solid var(--dsw-alias-border-l1); border-radius:10px; background:var(--dsw-alias-bg-layer-1); width:max-content; max-width:100%; }
-.pd-tab { box-sizing:border-box; display:inline-flex; align-items:center; gap:6px; padding:6px 14px; border:1px solid transparent; border-radius:7px; background:transparent; color:var(--dsw-alias-label-secondary); font-size:12px; font-weight:500; cursor:pointer; white-space:nowrap; }
-.pd-tab:hover { color:var(--dsw-alias-label-primary); background:var(--dsw-alias-bg-layer-2); }
-.pd-tab.pd-tab-active { color:var(--dsw-alias-label-primary); background:var(--dsw-alias-bg-base); border-color:var(--dsw-alias-border-l1); }
-.pd-tab-dot { width:6px; height:6px; border-radius:50%; background:var(--dsw-alias-state-success-primary); }
-.pd-tabpanel { display:flex; flex-direction:column; gap:12px; min-width:0; }
-.pd-tab-grid { display:grid; grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr); gap:12px; align-items:start; }
-.pd-cred-compact { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:8px 10px; border:1px solid var(--dsw-alias-border-l1); border-radius:8px; background:var(--dsw-alias-bg-base); }
-.pd-cred-line { flex:1 1 180px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; }
-.pd-advanced { border:1px solid var(--dsw-alias-border-l1); border-radius:8px; background:var(--dsw-alias-bg-base); }
-.pd-advanced > summary { display:flex; align-items:center; gap:8px; padding:8px 10px; cursor:pointer; list-style:none; font-size:12px; color:var(--dsw-alias-label-secondary); }
-.pd-advanced > summary::-webkit-details-marker { display:none; }
-.pd-advanced > summary::before { content:'▸'; color:var(--dsw-alias-label-secondary); }
-.pd-advanced[open] > summary::before { content:'▾'; }
-.pd-advanced-body { display:flex; flex-direction:column; gap:10px; padding:10px; border-top:1px solid var(--dsw-alias-border-l1); }
-.pd-log-empty { padding:9px 14px; }
-@media (max-width:820px) { .pd-tab-grid { grid-template-columns:1fr; } .pd-tabs { width:100%; } .pd-tab { flex:1; justify-content:center; } }
-@media (max-width:680px) { .pd-summary { grid-template-columns:1fr; } .pd-head-ws { max-width:100%; } }
-.pd-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-.pd-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
-.pd-grid-server { display:grid; grid-template-columns:minmax(0,2fr) minmax(90px,.7fr) minmax(0,1.2fr); gap:12px; }
-@media (max-width:680px) { .pd-grid, .pd-grid-server { grid-template-columns:1fr; } }
-.pd-field { display:flex; flex-direction:column; gap:5px; min-width:0; }
-.pd-label { font-size:12px; font-weight:500; color:var(--dsw-alias-label-secondary); }
-.pd-hint { font-size:11px; color:var(--dsw-alias-label-secondary); opacity:.85; }
-.pd-input { box-sizing:border-box; width:100%; padding:7px 9px; border:1px solid var(--dsw-alias-border-l1); border-radius:6px; background:var(--dsw-alias-bg-base); color:var(--dsw-alias-label-primary); font:inherit; font-size:13px; outline:none; transition:border-color .15s ease, box-shadow .15s ease; }
-.pd-input:focus { border-color:var(--dsw-alias-brand-primary); box-shadow:0 0 0 1px var(--dsw-alias-brand-primary); }
-.pd-input:disabled { opacity:.6; cursor:not-allowed; }
-.pd-input::placeholder { color:var(--dsw-alias-label-secondary); opacity:.6; }
-textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12px; line-height:1.5; }
-.pd-select { max-width:640px; }
-.pd-grow { flex:1 1 auto; min-width:0; width:auto; }
-.pd-btn.pd-btn-small { padding:4px 9px; font-size:11px; }
-.pd-btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:6px 12px; border:1px solid var(--dsw-alias-border-l1); border-radius:6px; background:var(--dsw-alias-bg-layer-2); color:var(--dsw-alias-label-primary); font:inherit; font-size:12px; cursor:pointer; transition:border-color .15s ease, opacity .15s ease; white-space:nowrap; }
-.pd-btn:hover:not(:disabled) { border-color:var(--dsw-alias-border-l2); }
-.pd-btn:disabled { opacity:.5; cursor:not-allowed; }
-.pd-btn-primary { border-color:var(--dsw-alias-brand-primary); background:var(--dsw-alias-bg-layer-2); color:var(--dsw-alias-label-primary); font-weight:600; }
-.pd-btn-primary:hover:not(:disabled) { border-color:transparent; opacity:.9; }
-.pd-badge { display:inline-flex; align-items:center; padding:2px 8px; border:1px solid var(--dsw-alias-border-l1); border-radius:999px; font-size:11px; color:var(--dsw-alias-label-secondary); }
-.pd-badge-ok { color:var(--dsw-alias-state-success-primary); border-color:var(--dsw-alias-state-success-primary); }
-.pd-badge-warn { color:var(--dsw-alias-state-warn-primary); border-color:var(--dsw-alias-state-warn-primary); }
-.pd-badge-idle { color:var(--dsw-alias-state-idle-primary); border-color:var(--dsw-alias-state-idle-primary); }
-.pd-alert { padding:8px 12px; border:1px solid var(--dsw-alias-border-l1); border-radius:8px; font-size:12px; }
-.pd-alert-error { color:var(--dsw-alias-state-error-primary); border-color:var(--dsw-alias-state-error-primary); background:var(--dsw-alias-bg-layer-1); }
-.pd-alert-ok { color:var(--dsw-alias-state-success-primary); border-color:var(--dsw-alias-state-success-primary); background:var(--dsw-alias-bg-layer-1); }
-.pd-alert-warn { color:var(--dsw-alias-state-warn-primary); border-color:var(--dsw-alias-state-warn-primary); background:var(--dsw-alias-bg-layer-1); }
+@media (max-width:880px) { .pd-tab-grid { grid-template-columns:1fr; } }
+@media (max-width:720px) { .pd-side-btn-label, .pd-task-text { display:none; } .pd-side-btn { width:26px; padding:0; } .pd-statusitem { flex:1 1 140px; } }
+@media (max-width:640px) { .pd-grid, .pd-grid-server { grid-template-columns:1fr; } .pd-toolbar { justify-content:flex-start; } .pd-toolbar .pd-select { max-width:none; flex:1 1 100%; } .pd-savebar-actions { width:100%; justify-content:flex-end; } .pd-model-row .pd-btn { width:100%; } }
+@media (prefers-reduced-motion:reduce) { .pd-task-running .pd-task-dot, .pd-spinner { animation:none; } }
 `
 
     function ensureStyles() {
@@ -182,24 +205,6 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
       try {
         window.localStorage.setItem(STORAGE_KEY, id)
       } catch {}
-    }
-
-    function pad2(value) {
-      return String(value).padStart(2, '0')
-    }
-
-    function suggestCommitMessage(workspace) {
-      const raw = String(workspace?.title || workspace?.path || 'workspace')
-      const title = raw.split(/[\\/]/).filter(Boolean).pop() || 'workspace'
-      const now = new Date()
-      const stamp = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())} ${pad2(now.getHours())}:${pad2(now.getMinutes())}`
-      return `chore: 更新 ${title} ${stamp}`
-    }
-
-    function withSuggestedMessage(config, workspace) {
-      const next = { ...config, clearPassword: false }
-      if (!next.commitMessage) next.commitMessage = suggestCommitMessage(workspace)
-      return next
     }
 
     function isAutoCommitMessage(value) {
@@ -228,18 +233,90 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
       return data
     }
 
+    function normalizeModel(raw) {
+      const value = raw && typeof raw === 'object' ? raw : {}
+      return {
+        provider: typeof value.provider === 'string' ? value.provider : '',
+        model: typeof value.model === 'string' ? value.model : '',
+        reasoningEffort: typeof value.reasoningEffort === 'string' ? value.reasoningEffort : '',
+      }
+    }
+
+    function validateDraft(draft) {
+      const errors = {}
+      const value = draft && typeof draft === 'object' ? draft : {}
+
+      const remote = String(value.remote || '').trim()
+      if (remote && (remote.startsWith('-') || /[\s\u0000-\u001f]/.test(remote))) {
+        errors.remote = '远程仓库名称或 URL 无效'
+      }
+
+      const branch = String(value.branch || '').trim()
+      if (branch) {
+        const invalid = branch.startsWith('-')
+          || branch.startsWith('/')
+          || branch.endsWith('/')
+          || branch.endsWith('.')
+          || /[\s\u0000-\u001f]/.test(branch)
+          || branch.indexOf('..') >= 0
+          || /[~^:?*\[\\]/.test(branch)
+        if (invalid) errors.branch = '分支名称无效'
+      }
+
+      const host = String(value.deployHost || '').trim()
+      if (host) {
+        const bracketed = /^\[[0-9A-Fa-f:.]+\]$/.test(host)
+        if (!bracketed && !/^[A-Za-z0-9._-]+$/.test(host)) {
+          errors.deployHost = '服务器地址格式无效（IPv6 请用 [地址]）'
+        }
+      }
+
+      const user = String(value.deployUser || '').trim()
+      if (user && !/^[A-Za-z0-9._-]+$/.test(user)) {
+        errors.deployUser = '用户名只能包含字母、数字、点、下划线、短横线'
+      }
+
+      const rawPort = value.deployPort
+      if (rawPort !== '' && rawPort !== null && rawPort !== undefined) {
+        const port = Number(rawPort)
+        if (!Number.isInteger(port) || port < 1 || port > 65535) {
+          errors.deployPort = '端口必须是 1-65535 的整数'
+        }
+      }
+
+      const dir = String(value.deployDir || '').trim()
+      if (dir) {
+        if (dir.charAt(0) !== '/') {
+          errors.deployDir = '必须是绝对路径'
+        } else if (dir.split('/').indexOf('..') >= 0) {
+          errors.deployDir = '不能包含 ..'
+        } else {
+          const normalized = dir.replace(/\/+/g, '/').replace(/\/$/, '')
+          if (!normalized || normalized === '.') errors.deployDir = '不能部署到根目录'
+        }
+      }
+
+      const identity = String(value.identityFile || '').trim()
+      if (identity && /[\u0000-\u001f]/.test(identity)) errors.identityFile = '路径包含不可见字符'
+
+      return { errors, count: Object.keys(errors).length }
+    }
+
     function Field(props) {
-      return h('label', { className: 'pd-field' },
+      const className = 'pd-field' + (props.error ? ' pd-field-invalid' : '')
+      return h('label', { className },
         h('span', { className: 'pd-label' }, props.label),
         props.children,
-        props.hint ? h('span', { className: 'pd-hint' }, props.hint) : null,
+        props.error
+          ? h('span', { className: 'pd-field-error', role: 'alert' }, props.error)
+          : (props.hint ? h('span', { className: 'pd-hint' }, props.hint) : null),
       )
     }
 
     function TextInput({ value, onChange, className = '', ...rest }) {
       return h('input', {
         ...rest,
-        className: `pd-input ${className}`.trim(),
+        className: 'pd-input ' + className.trim(),
         value: value === undefined || value === null ? '' : String(value),
         onChange: (event) => onChange(event.target.value),
       })
@@ -248,17 +325,14 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
     function TextArea({ value, onChange, className = '', ...rest }) {
       return h('textarea', {
         ...rest,
-        className: `pd-input ${className}`.trim(),
+        className: 'pd-input ' + className.trim(),
         value: value === undefined || value === null ? '' : String(value),
         onChange: (event) => onChange(event.target.value),
       })
     }
 
     function Checkbox({ checked, onChange, disabled = false, children }) {
-      return h('label', {
-        className: 'pd-check',
-        style: disabled ? { opacity: 0.6, cursor: 'not-allowed' } : undefined,
-      },
+      return h('label', { className: 'pd-check' },
         h('input', {
           type: 'checkbox',
           checked: Boolean(checked),
@@ -270,38 +344,590 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
     }
 
     function Badge({ kind, children }) {
-      return h('span', { className: `pd-badge pd-badge-${kind}` }, children)
+      return h('span', { className: 'pd-badge pd-badge-' + kind }, children)
     }
 
-    function SummaryItem({ label, value, kind = 'idle', mono = false, title }) {
-      return h('div', { className: `pd-summary-item pd-summary-${kind}`, title: title || value },
-        h('span', { className: 'pd-summary-label' }, label),
-        h('span', { className: `pd-summary-value${mono ? ' pd-mono' : ''}` }, value),
+    function SectionHead(props) {
+      return h('div', { className: 'pd-section-head' },
+        h('div', { className: 'pd-section-titlewrap' },
+          h('h2', { className: 'pd-section-title' }, props.title),
+          props.sub ? h('p', { className: 'pd-section-sub' }, props.sub) : null,
+        ),
+        props.right || null,
+      )
+    }
+
+    function StatusLine(props) {
+      return h('div', { className: 'pd-statusline', role: 'group', 'aria-label': '当前配置状态' },
+        props.items.map((item) => h('button', {
+          key: item.key,
+          type: 'button',
+          className: 'pd-statusitem',
+          'data-ok': item.ok ? 'true' : 'false',
+          title: item.title || item.value,
+          'aria-label': item.label + '：' + item.value,
+          onClick: item.onClick,
+        },
+          h('span', { className: 'pd-statuslabel' }, item.label),
+          h('span', { className: 'pd-statusvalue' }, item.value),
+        )),
+      )
+    }
+
+    function SettingsTabs(props) {
+      const tabs = props.tabs
+      const onKeyDown = (event) => {
+        const keys = tabs.map((tab) => tab.id)
+        const index = keys.indexOf(props.active)
+        let next = -1
+        if (event.key === 'ArrowRight') next = (index + 1) % keys.length
+        else if (event.key === 'ArrowLeft') next = (index - 1 + keys.length) % keys.length
+        else if (event.key === 'Home') next = 0
+        else if (event.key === 'End') next = keys.length - 1
+        if (next < 0) return
+        event.preventDefault()
+        props.onChange(keys[next])
+        const target = event.currentTarget.querySelector('[data-tab-id="' + keys[next] + '"]')
+        if (target && typeof target.focus === 'function') target.focus()
+      }
+      return h('div', { className: 'pd-tabs', role: 'tablist', 'aria-label': '设置分类', onKeyDown },
+        tabs.map((tab) => h('button', {
+          key: tab.id,
+          type: 'button',
+          role: 'tab',
+          id: 'pd-tab-' + tab.id,
+          'data-tab-id': tab.id,
+          'aria-selected': props.active === tab.id ? 'true' : 'false',
+          'aria-controls': 'pd-panel-' + tab.id,
+          tabIndex: props.active === tab.id ? 0 : -1,
+          className: 'pd-tab' + (props.active === tab.id ? ' pd-tab-active' : ''),
+          onClick: () => props.onChange(tab.id),
+        },
+          tab.icon ? h(tab.icon) : null,
+          h('span', null, tab.label),
+          tab.dot ? h('span', { className: 'pd-tab-dot', title: tab.dotTitle || '' }) : null,
+        )),
+      )
+    }
+
+    function GitPushCard(props) {
+      const draft = props.draft
+      const disabled = props.disabled
+      const branchInfo = props.branchInfo
+      const commitAi = props.commitAi
+      const branchHint = branchInfo.loading
+        ? '正在读取本地分支…'
+        : branchInfo.error
+          ? '读取失败：' + branchInfo.error + '；可直接输入分支名'
+          : '可选择本地分支，也可直接输入；留空使用当前分支'
+      const commitBaseHint = commitAi.loading
+        ? '正在生成提交信息…'
+        : commitAi.model
+          ? '已用 ' + commitAi.model + ' 生成，可修改'
+          : commitAi.error
+            ? '生成失败：' + commitAi.error
+            : props.legacyMessage
+              ? '当前是旧版自动占位文案，推送时会被忽略并重新生成'
+              : '留空时，推送会用全局 AI 模型自动生成提交信息'
+      const commitHint = String(draft.commitMessage || '').length > 500
+        ? commitBaseHint + '；超过 500 字符，保存时会被截断'
+        : commitBaseHint
+      return h('div', { className: 'pd-card' },
+        h('div', { className: 'pd-card-head' },
+          h('div', { className: 'pd-card-heading' },
+            h('div', { className: 'pd-card-titlewrap' },
+              h('h3', { className: 'pd-card-title' }, 'Git 推送'),
+              h('p', { className: 'pd-card-sub' }, '远程仓库、分支与提交信息'),
+            ),
+          ),
+        ),
+        h('div', { className: 'pd-grid' },
+          h(Field, { label: '远程仓库', hint: 'git remote 名称或 URL', error: props.errors.remote },
+            h(TextInput, {
+              value: draft.remote,
+              disabled,
+              className: 'pd-mono',
+              placeholder: 'origin',
+              onBlur: () => props.onBlur('remote'),
+              onChange: (value) => props.onUpdate('remote', value),
+              'aria-invalid': props.errors.remote ? 'true' : undefined,
+            }),
+          ),
+          h(Field, { label: '分支', hint: branchHint, error: props.errors.branch },
+            h('div', { className: 'pd-row' },
+              h('input', {
+                className: 'pd-input pd-mono pd-grow',
+                list: 'pd-branch-options',
+                value: draft.branch || '',
+                disabled: disabled || branchInfo.loading,
+                placeholder: branchInfo.current ? '当前分支（' + branchInfo.current + '）' : '当前分支（自动）',
+                onChange: (event) => props.onUpdate('branch', event.target.value),
+                onBlur: () => props.onBlur('branch'),
+                'aria-invalid': props.errors.branch ? 'true' : undefined,
+              }),
+              h('datalist', { id: 'pd-branch-options' },
+                branchInfo.branches.map((name) => h('option', { key: name, value: name })),
+              ),
+              h('button', {
+                type: 'button',
+                className: 'pd-btn pd-btn-small',
+                disabled: disabled || branchInfo.loading,
+                onClick: () => props.onRefreshBranches(),
+              }, branchInfo.loading ? '读取中…' : '刷新'),
+            ),
+          ),
+        ),
+        h(Field, { label: '提交信息', hint: commitHint, error: props.errors.commitMessage },
+          h('div', { className: 'pd-row' },
+            h(TextInput, {
+              value: draft.commitMessage,
+              disabled,
+              className: 'pd-grow',
+              placeholder: '留空则由全局模型生成',
+              onBlur: () => props.onBlur('commitMessage'),
+              onChange: (value) => props.onUpdate('commitMessage', value),
+            }),
+            h('button', {
+              type: 'button',
+              className: 'pd-btn pd-btn-small',
+              disabled: disabled || commitAi.loading || !props.workspaceId,
+              title: '使用全局 AI 提交模型生成提交信息',
+              onClick: () => props.onGenerateMessage(),
+            }, commitAi.loading ? '生成中…' : 'AI 生成'),
+            props.legacyMessage
+              ? h('button', {
+                  type: 'button',
+                  className: 'pd-btn pd-btn-small',
+                  disabled,
+                  title: '清除旧的自动占位文案',
+                  onClick: () => props.onClearMessage(),
+                }, '清除占位')
+              : null,
+          ),
+        ),
+      )
+    }
+
+    function CredentialsCard(props) {
+      const data = props.data
+      const configured = data && data.configured === true
+      const git = !data || data.git !== false
+      const working = props.loading || Boolean(props.busy)
+      const compact = git && configured && !props.editing
+      const head = h('div', { className: 'pd-card-head' },
+        h('div', { className: 'pd-card-heading' },
+          h('div', { className: 'pd-card-titlewrap' },
+            h('h3', { className: 'pd-card-title' }, 'Git HTTPS 凭据'),
+            h('p', { className: 'pd-card-sub' }, 'HTTPS 推送认证；Token 只保存在仓库本地'),
+          ),
+        ),
+        h(Badge, { kind: configured ? 'ok' : 'idle' }, configured ? '已配置' : '未配置'),
+      )
+      if (!git) {
+        return h('div', { className: 'pd-card' }, head,
+          h('div', { className: 'pd-alert pd-alert-error' }, (data && data.remoteError) || '当前工作区不是 Git 仓库，无法配置 HTTPS 凭据。'),
+        )
+      }
+      const remoteLine = data && data.remoteUrl
+        ? h('p', { className: 'pd-note pd-path', title: data.remoteUrl }, '当前远程：' + data.remoteUrl)
+        : null
+      const fileLine = data && data.credentialFile
+        ? h('p', { className: 'pd-note pd-path', title: data.credentialFile }, '凭据文件：' + data.credentialFile)
+        : null
+      const messages = h(React.Fragment, null,
+        props.error ? h('div', { className: 'pd-alert pd-alert-error', role: 'alert' }, props.error) : null,
+        props.notice ? h('div', { className: 'pd-alert pd-alert-' + props.notice.kind, role: 'status' }, props.notice.text) : null,
+      )
+      if (compact) {
+        return h('div', { className: 'pd-card' }, head,
+          h('div', { className: 'pd-cred-compact' },
+            h('span', { className: 'pd-cred-line', title: (data && data.credentialFile) || '' },
+              '已保存：' + ((data && data.username) || props.username || '凭据') + ' · ' + ((data && data.httpsHost) || 'HTTPS'),
+            ),
+            h('div', { className: 'pd-row' },
+              h('button', {
+                type: 'button',
+                className: 'pd-btn pd-btn-small',
+                disabled: working,
+                onClick: () => props.onTest(),
+              }, props.busy === '/git-credentials/test' ? '测试中…' : '测试连接'),
+              h('button', {
+                type: 'button',
+                className: 'pd-btn pd-btn-small',
+                disabled: working || !String(props.username || '').trim(),
+                title: '把凭据写入所有 Git 工作区的 credential 文件',
+                onClick: () => props.onSaveAll(),
+              }, '同步到所有'),
+              h('button', {
+                type: 'button',
+                className: 'pd-btn pd-btn-small',
+                disabled: working,
+                onClick: () => props.onEdit(),
+              }, '更换凭据'),
+              h('button', {
+                type: 'button',
+                className: 'pd-btn pd-btn-small' + (props.confirmClear ? ' pd-btn-danger' : ''),
+                disabled: working,
+                title: props.confirmClear ? '再次点击确认清除' : '清除这个工作区保存的凭据',
+                onClick: () => (props.confirmClear ? props.onClear() : props.onRequestClear()),
+              }, props.confirmClear ? '确认清除' : '清除'),
+            ),
+          ),
+          remoteLine,
+          fileLine,
+          messages,
+        )
+      }
+      return h('div', { className: 'pd-card' }, head,
+        h('p', { className: 'pd-note' }, '用于 HTTPS 的 git push 认证；Token 只写入该仓库的 .git/.git-credentials（权限 600），不会保存到插件配置。'),
+        props.loading && !data ? h('p', { className: 'pd-note' }, '正在读取凭据状态…') : null,
+        remoteLine,
+        fileLine,
+        data && data.remoteError ? h('p', { className: 'pd-note' }, '远程读取提示：' + data.remoteError) : null,
+        h('div', { className: 'pd-grid' },
+          h(Field, { label: 'Git 用户名', hint: '例如代码托管平台的登录名' },
+            h(TextInput, {
+              value: props.username,
+              disabled: props.disabled || working,
+              placeholder: '输入 Git 用户名',
+              autoComplete: 'username',
+              onChange: props.onUsername,
+            }),
+          ),
+          h(Field, { label: 'Git Token', hint: configured ? '留空沿用已保存的 Token' : '在代码托管平台生成' },
+            h(TextInput, {
+              type: 'password',
+              value: props.token,
+              disabled: props.disabled || working,
+              placeholder: configured ? '留空沿用已保存 Token' : '输入 Token',
+              autoComplete: 'new-password',
+              onChange: props.onToken,
+            }),
+          ),
+        ),
+        String(props.token || '') && !String(props.username || '').trim()
+          ? h('div', { className: 'pd-alert pd-alert-warn' }, '请填写 Git 用户名。')
+          : null,
+        h('div', { className: 'pd-row' },
+          h('button', {
+            type: 'button',
+            className: 'pd-btn',
+            disabled: props.disabled || working || !String(props.username || '').trim() || (!props.token && !configured),
+            title: !String(props.username || '').trim() ? '请先填写 Git 用户名' : (!props.token && !configured ? '请填写 Token' : '保存到该仓库'),
+            onClick: () => props.onSave(),
+          }, props.busy === '/git-credentials/save' ? '保存中…' : '保存凭据'),
+          h('button', {
+            type: 'button',
+            className: 'pd-btn',
+            disabled: props.disabled || working || !String(props.username || '').trim() || (!props.token && !configured),
+            title: '把凭据写入所有 Git 工作区的 credential 文件',
+            onClick: () => props.onSaveAll(),
+          }, '保存到所有仓库'),
+          configured ? h('button', {
+            type: 'button',
+            className: 'pd-btn',
+            disabled: working,
+            onClick: () => props.onCancel(),
+          }, '取消') : null,
+        ),
+        messages,
+      )
+    }
+
+    function DeployCard(props) {
+      const draft = props.draft
+      const disabled = props.disabled
+      return h('div', { className: 'pd-card' },
+        h('div', { className: 'pd-card-head' },
+          h('div', { className: 'pd-card-heading' },
+            h('div', { className: 'pd-card-titlewrap' },
+              h('h3', { className: 'pd-card-title' }, '服务器部署'),
+              h('p', { className: 'pd-card-sub' }, 'SSH + tar 流式上传；服务器无需安装 rsync'),
+            ),
+          ),
+          h('button', {
+            type: 'button',
+            className: 'pd-btn pd-btn-small',
+            disabled: !props.canOperate,
+            onClick: () => props.onTest(),
+          }, props.busy === 'test' ? '测试中…' : '测试部署连接'),
+        ),
+        h('div', { className: 'pd-grid-server' },
+          h(Field, { label: '服务器地址', error: props.errors.deployHost },
+            h(TextInput, {
+              value: draft.deployHost,
+              disabled,
+              placeholder: '192.168.1.10 或 example.com',
+              'aria-invalid': props.errors.deployHost ? 'true' : undefined,
+              onBlur: () => props.onBlur('deployHost'),
+              onChange: (value) => props.onUpdate('deployHost', value),
+            }),
+          ),
+          h(Field, { label: '端口', error: props.errors.deployPort },
+            h(TextInput, {
+              type: 'number',
+              min: 1,
+              max: 65535,
+              value: draft.deployPort,
+              disabled,
+              'aria-invalid': props.errors.deployPort ? 'true' : undefined,
+              onBlur: () => props.onBlur('deployPort'),
+              onChange: (value) => props.onUpdate('deployPort', value),
+            }),
+          ),
+          h(Field, { label: '用户名', error: props.errors.deployUser },
+            h(TextInput, {
+              value: draft.deployUser,
+              disabled,
+              placeholder: 'root',
+              'aria-invalid': props.errors.deployUser ? 'true' : undefined,
+              onBlur: () => props.onBlur('deployUser'),
+              onChange: (value) => props.onUpdate('deployUser', value),
+            }),
+          ),
+        ),
+        h(Field, { label: '远程部署目录', hint: '必须是绝对路径；部署前会自动创建', error: props.errors.deployDir },
+          h(TextInput, {
+            value: draft.deployDir,
+            disabled,
+            className: 'pd-mono',
+            placeholder: '/var/www/myapp',
+            'aria-invalid': props.errors.deployDir ? 'true' : undefined,
+            onBlur: () => props.onBlur('deployDir'),
+            onChange: (value) => props.onUpdate('deployDir', value),
+          }),
+        ),
+        h(Field, { label: 'SSH 私钥', hint: '可填写路径，或上传私钥文件；上传后自动填入路径，保存后生效', error: props.errors.identityFile },
+          h('div', { className: 'pd-row' },
+            h(TextInput, {
+              value: draft.identityFile,
+              disabled,
+              className: 'pd-grow pd-mono',
+              placeholder: '~/.ssh/id_ed25519',
+              autoComplete: 'off',
+              'aria-invalid': props.errors.identityFile ? 'true' : undefined,
+              onBlur: () => props.onBlur('identityFile'),
+              onChange: (value) => props.onUpdate('identityFile', value),
+            }),
+            h('button', {
+              type: 'button',
+              className: 'pd-btn pd-btn-small',
+              disabled: disabled || props.uploadingKey,
+              title: '上传 OpenSSH/PEM 私钥到 DSH',
+              onClick: () => props.onPickKey(),
+            }, props.uploadingKey ? '上传中…' : '上传私钥'),
+            h('input', {
+              ref: props.keyFileRef,
+              type: 'file',
+              accept: '.pem,.key,id_ed25519,id_rsa,id_ecdsa',
+              style: { display: 'none' },
+              onChange: (event) => {
+                const file = event.target.files && event.target.files[0]
+                if (file) props.onUploadKey(file)
+              },
+            }),
+          ),
+        ),
+        h('details', { className: 'pd-advanced' },
+          h('summary', null,
+            h('span', null, '高级部署选项'),
+            h('span', { className: 'pd-note' }, 'SSH 密码 / 排除文件 / 构建命令 / 后续命令'),
+          ),
+          h('div', { className: 'pd-advanced-body' },
+            h(Field, { label: 'SSH 密码', hint: '不推荐；需要本机安装 sshpass' },
+              h(TextInput, {
+                type: 'password',
+                autoComplete: 'new-password',
+                value: draft.sshPassword,
+                disabled,
+                placeholder: draft.hasPassword ? '已保存密码（留空保持不变）' : '留空则使用密钥 / SSH Agent',
+                onChange: (value) => props.onPasswordChange(value),
+              }),
+            ),
+            h(Checkbox, {
+              checked: draft.clearPassword === true,
+              disabled,
+              onChange: props.onToggleClearPassword,
+            }, '清除已保存的 SSH 密码'),
+            h(Field, { label: '排除文件', hint: '每行一个 tar --exclude 模式，例如 .git、node_modules、.env' },
+              h(TextArea, {
+                value: (Array.isArray(draft.exclude) ? draft.exclude : []).join('\n'),
+                disabled,
+                rows: 3,
+                spellCheck: false,
+                onChange: (value) => props.onUpdate('exclude', value.split(/\r?\n/)),
+              }),
+            ),
+            h('div', { className: 'pd-grid' },
+              h(Field, { label: '构建命令', hint: '可选；部署前在工作区本地执行，失败会中止' },
+                h(TextInput, {
+                  value: draft.buildCommand,
+                  disabled,
+                  placeholder: '例如 npm run build',
+                  onChange: (value) => props.onUpdate('buildCommand', value),
+                }),
+              ),
+              h(Field, { label: '远程后续命令', hint: '可选；上传完成后在远程目录执行' },
+                h(TextInput, {
+                  value: draft.postCommand,
+                  disabled,
+                  placeholder: '例如 docker compose up -d',
+                  onChange: (value) => props.onUpdate('postCommand', value),
+                }),
+              ),
+              h('p', { className: 'pd-note pd-span-2' }, '部署采用 tar 覆盖上传，不会删除远端已有但本地已删除的文件。'),
+            ),
+          ),
+        ),
+      )
+    }
+
+    function GlobalModelCard(props) {
+      const catalog = props.catalog || []
+      const value = props.value
+      const providerInfo = catalog.find((item) => item.provider === value.provider)
+      const providerOptions = catalog.map((item) => h('option', { key: item.provider, value: item.provider }, item.name || item.provider))
+      if (value.provider && !providerInfo) {
+        providerOptions.push(h('option', { key: value.provider, value: value.provider }, value.provider))
+      }
+      const models = (providerInfo && Array.isArray(providerInfo.models) ? providerInfo.models : []).slice()
+      if (value.model && !models.some((item) => item.id === value.model)) {
+        models.push({ id: value.model, name: value.model })
+      }
+      const modelOptions = models.map((item) => h('option', { key: item.id, value: item.id }, item.name || item.id))
+      const unavailable = catalog.length > 0
+        && Boolean(value.provider && value.model)
+        && (!providerInfo || !(providerInfo.models || []).some((item) => item.id === value.model))
+      const badgeKind = !value.provider || !value.model ? 'idle' : (unavailable ? 'warn' : 'ok')
+      const badgeText = !value.provider || !value.model ? '未指定' : (unavailable ? '已失效' : '已指定')
+      return h('div', { className: 'pd-card pd-model-card' },
+        h('div', { className: 'pd-card-head' },
+          h('div', { className: 'pd-card-heading' },
+            h('div', { className: 'pd-card-titlewrap' },
+              h('h3', { className: 'pd-card-title' }, 'AI 提交模型'),
+              h('p', { className: 'pd-card-sub' }, '全局生效，所有工作区共用；用于生成提交信息'),
+            ),
+          ),
+          h(Badge, { kind: badgeKind }, badgeText),
+        ),
+        h('div', { className: 'pd-model-row' },
+          h(Field, { label: '服务商' },
+            h('select', {
+              className: 'pd-input pd-select',
+              value: value.provider,
+              disabled: props.loading || props.busy,
+              onChange: (event) => props.onChangeProvider(event.target.value),
+            },
+              h('option', { value: '' }, props.loading ? '正在读取模型…' : '选择服务商'),
+              providerOptions,
+            ),
+          ),
+          h(Field, { label: '模型' },
+            h('select', {
+              className: 'pd-input pd-select',
+              value: value.model,
+              disabled: props.loading || props.busy || !value.provider,
+              onChange: (event) => props.onChangeModel(event.target.value),
+            },
+              h('option', { value: '' }, value.provider ? '选择模型' : '先选择服务商'),
+              modelOptions,
+            ),
+          ),
+          h('button', {
+            type: 'button',
+            className: 'pd-btn pd-btn-primary',
+            disabled: props.loading || props.busy || !props.dirty || !value.provider || !value.model,
+            onClick: () => props.onSave(),
+          }, props.busy ? '保存中…' : '保存模型'),
+        ),
+        unavailable
+          ? h('p', { className: 'pd-model-note pd-model-warn' }, '已保存的模型当前不在服务商列表中，推送生成时可能失败。')
+          : null,
+        catalog.length === 0 && !props.loading
+          ? h('p', { className: 'pd-model-note' }, value.provider && value.model
+              ? '未能读取可用模型列表；已保存的模型保持不变。'
+              : '当前环境没有可用模型；配置好模型服务后再回来选择。')
+          : h('p', { className: 'pd-model-note' }, props.dirty
+              ? '有未保存的修改。'
+              : (value.provider && value.model ? '生成提交信息时使用此模型。' : '未指定时，提交会使用默认文案。')),
+        props.error ? h('div', { className: 'pd-alert pd-alert-error', role: 'alert' }, props.error) : null,
+        props.notice ? h('div', { className: 'pd-alert pd-alert-ok', role: 'status' }, props.notice) : null,
+      )
+    }
+
+    function OperationLog(props) {
+      if (!props.log && !props.busy) return null
+      return h('div', { className: 'pd-card pd-log-card' },
+        h('div', { className: 'pd-card-head' },
+          h('h3', { className: 'pd-card-title' }, '操作日志'),
+          h('div', { className: 'pd-row' },
+            props.busy ? h('span', { className: 'pd-note' }, props.label || '执行中…') : null,
+            props.log ? h('button', {
+              type: 'button',
+              className: 'pd-btn pd-btn-small',
+              onClick: () => props.onClear(),
+            }, '清空') : null,
+          ),
+        ),
+        h('pre', { className: 'pd-log', role: 'log', 'aria-live': 'polite', ref: props.logRef }, props.log || '正在执行…'),
+      )
+    }
+
+    function SaveBar(props) {
+      return h('div', { className: 'pd-savebar' },
+        h('div', { className: 'pd-savebar-state' },
+          props.busy === 'save'
+            ? '正在保存设置…'
+            : props.dirty
+              ? h('span', { className: 'pd-savebar-dirty' }, '有未保存的修改')
+              : '所有修改已保存',
+        ),
+        h('div', { className: 'pd-savebar-actions' },
+          h('button', {
+            type: 'button',
+            className: 'pd-btn pd-btn-small',
+            disabled: props.disabled || !props.dirty,
+            title: '放弃未保存的修改',
+            onClick: () => props.onRestore(),
+          }, '恢复'),
+          h('button', {
+            type: 'button',
+            className: 'pd-btn pd-btn-primary',
+            disabled: props.disabled,
+            'aria-busy': props.busy === 'save' ? 'true' : undefined,
+            title: '保存设置（Ctrl+S）',
+            onClick: () => props.onSave(),
+          }, props.busy === 'save' ? '保存中…' : '保存设置'),
+        ),
       )
     }
 
     function PushDeploySection(props) {
-      const ctx = props?.pluginCtx
-      const embedded = Boolean(props?.embedded)
+      const embedded = Boolean(props && props.embedded)
       const [loading, setLoading] = useState(true)
       const [workspaces, setWorkspaces] = useState([])
       const [selectedId, setSelectedId] = useState('')
       const [draft, setDraft] = useState(null)
+      const [savedDraft, setSavedDraft] = useState(null)
+      const [touched, setTouched] = useState({})
+      const [showAllErrors, setShowAllErrors] = useState(false)
       const [dirty, setDirty] = useState(false)
       const [busy, setBusy] = useState(null)
       const [error, setError] = useState('')
       const [notice, setNotice] = useState(null)
       const [log, setLog] = useState('')
       const [branchInfo, setBranchInfo] = useState({ branches: [], current: '', loading: false, error: '' })
-      const [commitAi, setCommitAi] = useState({ loading: false, error: '', model: '', source: '', auto: false })
+      const [commitAi, setCommitAi] = useState({ loading: false, error: '', model: '' })
       const [gitCred, setGitCred] = useState({ loading: false, error: '', data: null, busy: '' })
       const [credUsername, setCredUsername] = useState('')
       const [credToken, setCredToken] = useState('')
       const [credEditing, setCredEditing] = useState(false)
+      const [credConfirmClear, setCredConfirmClear] = useState(false)
+      const [credNotice, setCredNotice] = useState(null)
       const [uploadingKey, setUploadingKey] = useState(false)
       const [activeTab, setActiveTab] = useState('git')
-      const [credNotice, setCredNotice] = useState(null)
       const [globalModel, setGlobalModel] = useState({ provider: '', model: '', reasoningEffort: '' })
+      const [savedGlobalModel, setSavedGlobalModel] = useState({ provider: '', model: '', reasoningEffort: '' })
       const [modelCatalog, setModelCatalog] = useState([])
       const [modelLoading, setModelLoading] = useState(false)
       const [modelBusy, setModelBusy] = useState(false)
@@ -310,13 +936,12 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
       const branchRequestRef = useRef(0)
       const gitCredRequestRef = useRef(0)
       const commitRequestRef = useRef(0)
-      const autoCommitAttemptRef = useRef(new Set())
       const draftRef = useRef(null)
-      const workspacesRef = useRef([])
-      workspacesRef.current = workspaces
+      const rootRef = useRef(null)
       const logRef = useRef(null)
       const keyFileRef = useRef(null)
       const keyUploadRequestRef = useRef(0)
+      const clearTimerRef = useRef(0)
 
       const applyDraft = useCallback((next) => {
         draftRef.current = next
@@ -334,6 +959,7 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
           })
           const next = { ...data.config, clearPassword: false }
           applyDraft(next)
+          setSavedDraft(next)
           setWorkspaces((previous) => previous.map((item) => (
             item.id === selectedId ? { ...item, config: { ...data.config } } : item
           )))
@@ -355,7 +981,7 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
         }
         setBranchInfo((previous) => ({ ...previous, loading: true, error: '' }))
         try {
-          const data = await request('GET', `/branches?workspaceId=${encodeURIComponent(workspaceId)}`)
+          const data = await request('GET', '/branches?workspaceId=' + encodeURIComponent(workspaceId))
           if (branchRequestRef.current !== token) return
           setBranchInfo({
             branches: Array.isArray(data.branches) ? data.branches : [],
@@ -372,6 +998,8 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
       const loadGitCred = useCallback(async (workspaceId) => {
         const token = gitCredRequestRef.current + 1
         gitCredRequestRef.current = token
+        setCredEditing(false)
+        setCredConfirmClear(false)
         if (!workspaceId) {
           setGitCred({ loading: false, error: '', data: null, busy: '' })
           setCredUsername('')
@@ -380,7 +1008,7 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
         }
         setGitCred((previous) => ({ ...previous, loading: true, error: '', busy: '' }))
         try {
-          const data = await request('GET', `/git-credentials?workspaceId=${encodeURIComponent(workspaceId)}`)
+          const data = await request('GET', '/git-credentials?workspaceId=' + encodeURIComponent(workspaceId))
           if (gitCredRequestRef.current !== token) return
           setGitCred({ loading: false, error: '', data, busy: '' })
           setCredUsername(typeof data.username === 'string' ? data.username : '')
@@ -396,13 +1024,10 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
         setModelError('')
         try {
           const data = await request('GET', '/settings')
-          const saved = data?.settings?.commitModel || {}
-          setGlobalModel({
-            provider: typeof saved.provider === 'string' ? saved.provider : '',
-            model: typeof saved.model === 'string' ? saved.model : '',
-            reasoningEffort: typeof saved.reasoningEffort === 'string' ? saved.reasoningEffort : '',
-          })
-          setModelCatalog(Array.isArray(data?.providers) ? data.providers : [])
+          const saved = normalizeModel(data && data.settings ? data.settings.commitModel : {})
+          setGlobalModel(saved)
+          setSavedGlobalModel(saved)
+          setModelCatalog(Array.isArray(data && data.providers) ? data.providers : [])
         } catch (caught) {
           setModelError(caught.message)
         } finally {
@@ -420,13 +1045,10 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
         setModelNotice(null)
         try {
           const data = await request('POST', '/settings/save', { commitModel: globalModel })
-          const saved = data?.settings?.commitModel || globalModel
-          setGlobalModel({
-            provider: typeof saved.provider === 'string' ? saved.provider : globalModel.provider,
-            model: typeof saved.model === 'string' ? saved.model : globalModel.model,
-            reasoningEffort: typeof saved.reasoningEffort === 'string' ? saved.reasoningEffort : '',
-          })
-          if (Array.isArray(data?.providers)) setModelCatalog(data.providers)
+          const saved = normalizeModel(data && data.settings ? data.settings.commitModel : globalModel)
+          setGlobalModel(saved)
+          setSavedGlobalModel(saved)
+          if (data && Array.isArray(data.providers)) setModelCatalog(data.providers)
           setModelNotice('全局 AI 提交模型已保存。')
         } catch (caught) {
           setModelError(caught.message)
@@ -444,15 +1066,22 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
           const selectable = list.filter((item) => item.git !== false)
           setWorkspaces(list)
           const remembered = preferredId || readSavedId()
-          const id = selectable.some((item) => item.id === remembered) ? remembered : (selectable[0]?.id || '')
+          const id = selectable.some((item) => item.id === remembered) ? remembered : (selectable[0] ? selectable[0].id : '')
           setSelectedId(id)
           const workspace = list.find((item) => item.id === id)
-          applyDraft(workspace ? withSuggestedMessage(workspace.config, workspace) : null)
+          const next = workspace ? { ...workspace.config, clearPassword: false } : null
+          applyDraft(next)
+          setSavedDraft(next)
+          setTouched({})
+          setShowAllErrors(false)
           commitRequestRef.current += 1
           keyUploadRequestRef.current += 1
           setUploadingKey(false)
-          setCommitAi({ loading: false, error: '', model: '', source: '', auto: false })
+          setCommitAi({ loading: false, error: '', model: '' })
           setCredEditing(false)
+          setCredConfirmClear(false)
+          setCredNotice(null)
+          setLog('')
           setDirty(false)
           setNotice(null)
           if (id) saveSelectedId(id)
@@ -468,13 +1097,17 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
 
       useEffect(() => {
         void loadGlobalModel()
-        load()
+        void load()
       }, [load, loadGlobalModel])
 
       useEffect(() => {
         const element = logRef.current
         if (element) element.scrollTop = element.scrollHeight
       }, [log])
+
+      useEffect(() => () => {
+        if (typeof window !== 'undefined') window.clearTimeout(clearTimerRef.current)
+      }, [])
 
       const update = useCallback((key, value) => {
         const current = draftRef.current
@@ -484,6 +1117,10 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
         setDraft(next)
         setDirty(true)
         setNotice(null)
+      }, [])
+
+      const markTouched = useCallback((key) => {
+        setTouched((previous) => (previous[key] ? previous : { ...previous, [key]: true }))
       }, [])
 
       const uploadPrivateKey = useCallback(async (file) => {
@@ -506,10 +1143,10 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
           })
           if (keyUploadRequestRef.current !== token) return
           update('identityFile', data.path)
-          const fingerprint = data.fingerprint ? `（${data.fingerprint}）` : ''
+          const fingerprint = data.fingerprint ? '（' + data.fingerprint + '）' : ''
           setNotice({
             kind: 'ok',
-            text: `私钥已上传${fingerprint}，路径已填入；保存设置后生效。`,
+            text: '私钥已上传' + fingerprint + '，路径已填入；保存设置后生效。',
           })
         } catch (caught) {
           if (keyUploadRequestRef.current === token) setError(caught.message)
@@ -521,69 +1158,28 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
         }
       }, [selectedId, update])
 
-      const generateCommitMessage = useCallback(async (workspaceId, options = {}) => {
-        const auto = options.auto === true
+      const generateCommitMessage = useCallback(async (workspaceId) => {
         if (!workspaceId) return
         const token = commitRequestRef.current + 1
         commitRequestRef.current = token
-        const placeholder = typeof options.placeholder === 'string'
-          ? options.placeholder
-          : (draftRef.current?.commitMessage || '')
-        setCommitAi({ loading: true, error: '', model: '', source: '', auto })
+        setCommitAi({ loading: true, error: '', model: '' })
         try {
           const data = await request('POST', '/commit-message', { workspaceId })
           if (commitRequestRef.current !== token) return
           const message = typeof data.message === 'string' ? data.message.trim() : ''
           if (!message) throw new Error('模型没有返回提交信息。')
-          const current = draftRef.current
-          if (!current) {
-            setCommitAi((previous) => ({ ...previous, loading: false }))
-            return
-          }
-          if (auto && current.commitMessage !== placeholder) {
-            setCommitAi((previous) => ({ ...previous, loading: false }))
-            return
-          }
-          if (auto) {
-            applyDraft({ ...current, commitMessage: message })
-          } else {
-            update('commitMessage', message)
-          }
+          update('commitMessage', message)
+          setTouched((previous) => ({ ...previous, commitMessage: true }))
           setCommitAi({
             loading: false,
             error: '',
-            model: data.model && data.model.provider && data.model.model
-              ? `${data.model.provider}/${data.model.model}`
-              : '',
-            source: typeof data.source === 'string' ? data.source : '',
-            auto,
+            model: data.model && data.model.provider && data.model.model ? data.model.provider + '/' + data.model.model : '',
           })
         } catch (caught) {
           if (commitRequestRef.current !== token) return
-          setCommitAi({
-            loading: false,
-            error: auto ? '' : caught.message,
-            model: '',
-            source: '',
-            auto,
-          })
+          setCommitAi({ loading: false, error: caught.message, model: '' })
         }
-      }, [applyDraft, update])
-
-      useEffect(() => {
-        if (!selectedId || !draft) return
-        const workspace = workspaces.find((item) => item.id === selectedId)
-        if (!workspace) return
-        const storedMessage = String(workspace.config.commitMessage || '').trim()
-        if (storedMessage && !isAutoCommitMessage(storedMessage)) return
-        const attempts = autoCommitAttemptRef.current
-        if (attempts.has(selectedId)) return
-        attempts.add(selectedId)
-        void generateCommitMessage(selectedId, {
-          auto: true,
-          placeholder: draftRef.current?.commitMessage || '',
-        })
-      }, [selectedId, draft, workspaces, generateCommitMessage])
+      }, [update])
 
       const gitCredAction = useCallback(async (subpath, extra = {}) => {
         if (!selectedId) return
@@ -600,16 +1196,16 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
           if (subpath.endsWith('/save')) {
             if (failed.length > 0) {
               kind = 'error'
-              text = `已保存 ${done} 个 Git 仓库，${failed.length} 个失败：${failed.map((item) => `${item.title}：${item.error}`).join('；')}`
+              text = '已保存 ' + done + ' 个 Git 仓库，' + failed.length + ' 个失败：' + failed.map((item) => item.title + '：' + item.error).join('；')
             } else {
-              text = extra.all ? `已保存 ${done} 个 Git 仓库的凭据。` : 'HTTPS 凭据已保存。'
+              text = extra.all ? '已保存 ' + done + ' 个 Git 仓库的凭据。' : 'HTTPS 凭据已保存。'
             }
           } else if (subpath.endsWith('/clear')) {
             if (failed.length > 0) {
               kind = 'error'
-              text = `已清除 ${done} 个 Git 仓库，${failed.length} 个失败：${failed.map((item) => `${item.title}：${item.error}`).join('；')}`
+              text = '已清除 ' + done + ' 个 Git 仓库，' + failed.length + ' 个失败：' + failed.map((item) => item.title + '：' + item.error).join('；')
             } else {
-              text = extra.all ? `已清除 ${done} 个 Git 仓库的凭据。` : 'HTTPS 凭据已清除。'
+              text = extra.all ? '已清除 ' + done + ' 个 Git 仓库的凭据。' : 'HTTPS 凭据已清除。'
             }
           } else if (subpath.endsWith('/test')) {
             text = data.output || 'HTTPS 连接成功。'
@@ -617,17 +1213,39 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
           if (subpath.endsWith('/save') || subpath.endsWith('/clear')) {
             setCredToken('')
             setCredEditing(false)
+            setCredConfirmClear(false)
           }
           setCredNotice({ kind, text })
         } catch (caught) {
+          if (typeof window !== 'undefined') window.clearTimeout(clearTimerRef.current)
+          setCredConfirmClear(false)
           setGitCred((previous) => ({ ...previous, busy: '', error: caught.message }))
         }
       }, [selectedId, loadGitCred])
 
+      const requestClearCredential = useCallback(() => {
+        setCredConfirmClear(true)
+        if (typeof window !== 'undefined') {
+          window.clearTimeout(clearTimerRef.current)
+          clearTimerRef.current = window.setTimeout(() => setCredConfirmClear(false), 4000)
+        }
+      }, [])
+
       const clearGitCredential = useCallback(() => {
-        if (!window.confirm('确定清除这个工作区保存的 HTTPS Git 凭据吗？')) return
+        if (typeof window !== 'undefined') window.clearTimeout(clearTimerRef.current)
+        setCredConfirmClear(false)
         void gitCredAction('/git-credentials/clear')
       }, [gitCredAction])
+
+      const updatePassword = useCallback((value) => {
+        const current = draftRef.current
+        if (!current) return
+        const next = { ...current, sshPassword: value, clearPassword: false }
+        draftRef.current = next
+        setDraft(next)
+        setDirty(true)
+        setNotice(null)
+      }, [])
 
       const toggleClearPassword = useCallback((checked) => {
         const current = draftRef.current
@@ -645,10 +1263,12 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
 
       const selectWorkspace = useCallback(async (id) => {
         if (!id || id === selectedId) return
+        let autoSaved = false
         if (dirty && draftRef.current) {
           setBusy('save')
           try {
             await saveDraft({ quiet: true })
+            autoSaved = true
           } catch {
             setBusy(null)
             return
@@ -657,26 +1277,34 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
         }
         const workspace = workspaces.find((item) => item.id === id)
         setSelectedId(id)
-        applyDraft(workspace ? withSuggestedMessage(workspace.config, workspace) : null)
+        const next = workspace ? { ...workspace.config, clearPassword: false } : null
+        applyDraft(next)
+        setSavedDraft(next)
+        setTouched({})
+        setShowAllErrors(false)
         commitRequestRef.current += 1
         keyUploadRequestRef.current += 1
         setUploadingKey(false)
-        setCommitAi({ loading: false, error: '', model: '', source: '', auto: false })
+        setCommitAi({ loading: false, error: '', model: '' })
         setCredEditing(false)
+        setCredConfirmClear(false)
+        setCredNotice(null)
+        setLog('')
         setDirty(false)
         setError('')
-        setNotice(null)
+        setNotice(autoSaved ? { kind: 'ok', text: '已保存当前工作区的修改。' } : null)
         saveSelectedId(id)
         void loadBranches(id)
         void loadGitCred(id)
       }, [selectedId, dirty, workspaces, applyDraft, saveDraft, loadBranches, loadGitCred])
 
       const onRefresh = useCallback(async () => {
-        autoCommitAttemptRef.current.delete(selectedId)
+        let autoSaved = false
         if (dirty && draftRef.current) {
           setBusy('save')
           try {
             await saveDraft({ quiet: true })
+            autoSaved = true
           } catch {
             setBusy(null)
             return
@@ -684,12 +1312,46 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
           setBusy(null)
         }
         await load(selectedId)
+        if (autoSaved) setNotice({ kind: 'ok', text: '已保存当前工作区的修改。' })
       }, [dirty, selectedId, saveDraft, load])
 
+      const onRestore = useCallback(() => {
+        if (!savedDraft) return
+        const next = { ...savedDraft, clearPassword: false }
+        applyDraft(next)
+        setTouched({})
+        setShowAllErrors(false)
+        setDirty(false)
+        setError('')
+        setNotice({ kind: 'ok', text: '已恢复到上次保存的配置。' })
+      }, [savedDraft, applyDraft])
+
       const onSave = useCallback(async () => {
+        if (!draftRef.current) return
+        const result = validateDraft(draftRef.current)
+        if (result.count > 0) {
+          const errorKeys = Object.keys(result.errors)
+          const deployKeys = ['deployHost', 'deployPort', 'deployUser', 'deployDir', 'identityFile']
+          if (errorKeys.some((key) => deployKeys.indexOf(key) >= 0)) setActiveTab('deploy')
+          setShowAllErrors(true)
+          setNotice({ kind: 'error', text: '请先修正 ' + result.count + ' 处配置后再保存。' })
+          if (typeof window !== 'undefined') {
+            window.setTimeout(() => {
+              const root = rootRef.current
+              const invalid = root ? root.querySelector('[aria-invalid="true"]') : null
+              if (invalid && typeof invalid.scrollIntoView === 'function') {
+                invalid.scrollIntoView({ block: 'center', behavior: 'smooth' })
+                if (typeof invalid.focus === 'function') invalid.focus({ preventScroll: true })
+              }
+            }, 0)
+          }
+          return
+        }
         setBusy('save')
         try {
           await saveDraft()
+          setShowAllErrors(false)
+          setTouched({})
         } catch {} finally {
           setBusy(null)
         }
@@ -697,512 +1359,132 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
 
       const runAction = useCallback(async (action) => {
         if (!selectedId) return
+        const current = draftRef.current
         const label = ACTION_LABELS[action] || '操作'
+        if (action === 'test') {
+          const result = validateDraft(current)
+          const deployKeys = ['deployHost', 'deployPort', 'deployUser', 'deployDir', 'identityFile']
+          const deployErrorCount = Object.keys(result.errors).filter((key) => deployKeys.indexOf(key) >= 0).length
+          if (deployErrorCount > 0) {
+            setActiveTab('deploy')
+            setShowAllErrors(true)
+            setNotice({ kind: 'error', text: '请先修正 ' + deployErrorCount + ' 处部署配置后再测试连接。' })
+            return
+          }
+          if (!String(current && current.deployHost ? current.deployHost : '').trim()) {
+            setShowAllErrors(true)
+            setTouched((previous) => ({ ...previous, deployHost: true }))
+            setNotice({ kind: 'error', text: '请先填写服务器地址。' })
+            return
+          }
+        }
         setBusy(action)
         setError('')
         setNotice(null)
-        setLog(`正在${label}…\n`)
+        setLog('正在' + label + '…\n')
         try {
           await saveDraft({ quiet: true })
           const data = await request('POST', '/run', { workspaceId: selectedId, action })
           setLog(typeof data.log === 'string' && data.log ? data.log : '(无输出)')
           if (data.ok) {
-            setNotice({ kind: 'ok', text: `${label}完成，所有步骤成功。` })
+            setNotice({ kind: 'ok', text: label + '完成，所有步骤成功。' })
           } else {
-            setNotice({ kind: 'warn', text: `${label}完成，但存在失败步骤，请查看下方日志。` })
+            setNotice({ kind: 'warn', text: label + '完成，但存在失败步骤，请查看下方日志。' })
           }
         } catch (caught) {
           setError(caught.message)
-          setLog((previous) => `${previous || ''}\n[请求失败] ${caught.message}`)
+          setLog((previous) => (previous || '') + '\n[请求失败] ' + caught.message)
         } finally {
           setBusy(null)
         }
       }, [selectedId, saveDraft])
 
+      useEffect(() => {
+        if (typeof window === 'undefined') return undefined
+        const onKeyDown = (event) => {
+          if (!(event.metaKey || event.ctrlKey) || String(event.key).toLowerCase() !== 's') return
+          if (!selectedId || !draftRef.current || loading || busy !== null) return
+          event.preventDefault()
+          void onSave()
+        }
+        window.addEventListener('keydown', onKeyDown)
+        return () => window.removeEventListener('keydown', onKeyDown)
+      }, [onSave, selectedId, loading, busy])
+
       const selectableWorkspaces = workspaces.filter((item) => item.git !== false)
       const selectedWorkspace = workspaces.find((item) => item.id === selectedId) || null
       const disabled = busy !== null || loading
       const canOperate = Boolean(selectedId && draft) && !disabled
-
-      const busyLabel = busy ? BUSY_LABELS[busy] || '处理中…' : ''
-      const branchNames = Array.from(new Set([
-        ...branchInfo.branches,
-        ...(draft?.branch ? [draft.branch] : []),
-      ]))
-      const branchOptions = [
-        { value: '', label: branchInfo.current ? `当前分支（${branchInfo.current}）` : '当前分支（自动）' },
-        ...branchNames.map((name) => ({
-          value: name,
-          label: name === branchInfo.current ? `${name}（当前）` : name,
-        })),
-      ]
-      const branchHint = branchInfo.loading
-        ? '正在读取本地分支…'
-        : branchInfo.error
-          ? `读取分支失败：${branchInfo.error}`
-          : '从本地分支选择；留空则推送当前分支'
-      const commitHint = commitAi.loading
-        ? '正在根据未提交的改动生成提交信息…'
-        : commitAi.model
-          ? `AI 已用 ${commitAi.model}${commitAi.source === 'global' ? '（全局模型）' : ''} 生成，可修改；有未提交改动时推送会自动提交`
-          : commitAi.error
-            ? `AI 生成失败：${commitAi.error}；有未提交改动时推送前会重试，失败则用默认文案`
-            : '有未提交改动时，请先点标题栏「提交」；推送只推送本地已有提交'
-
-      const gitCard = draft ? h('div', { className: 'pd-card' },
-        h('div', { className: 'pd-card-head' },
-          h('div', { className: 'pd-card-heading' },
-            h('div', { className: 'pd-card-titlewrap' },
-              h('h3', { className: 'pd-card-title' }, 'Git 推送'),
-              h('p', { className: 'pd-card-sub' }, '选择远程仓库与分支；提交信息可按实际改动生成'),
-            ),
-          ),
-        ),
-        h('div', { className: 'pd-grid' },
-          h(Field, { label: '远程仓库', hint: 'git remote 名称或 URL' },
-            h(TextInput, {
-              value: draft.remote,
-              disabled,
-              className: 'pd-mono',
-              placeholder: 'origin',
-              onChange: (value) => update('remote', value),
-            }),
-          ),
-          h(Field, { label: '分支', hint: branchHint },
-            h('div', { className: 'pd-row' },
-              h('select', {
-                className: 'pd-input pd-select pd-grow',
-                value: draft.branch || '',
-                disabled: disabled || branchInfo.loading,
-                onChange: (event) => update('branch', event.target.value),
-              }, branchOptions.map((option) => h('option', { key: option.value || '__current__', value: option.value }, option.label))),
-              h('button', {
-                type: 'button',
-                className: 'pd-btn pd-btn-small',
-                disabled: disabled || branchInfo.loading || !selectedId,
-                onClick: () => loadBranches(selectedId),
-              }, branchInfo.loading ? '读取中…' : '刷新'),
-            ),
-          ),
-        ),
-        h(Field, { label: '提交信息', hint: commitHint },
-          h('div', { className: 'pd-row' },
-            h(TextInput, {
-              value: draft.commitMessage,
-              disabled,
-              className: 'pd-grow',
-              placeholder: '可选，例如：修复部署超时',
-              onChange: (value) => update('commitMessage', value),
-            }),
-            h('button', {
-              type: 'button',
-              className: 'pd-btn pd-btn-small',
-              disabled: disabled || commitAi.loading || !selectedId,
-              title: '根据工作区最近会话使用的模型生成',
-              onClick: () => generateCommitMessage(selectedId, { auto: false }),
-            }, commitAi.loading ? '生成中…' : (commitAi.model ? '重新生成' : 'AI 生成')),
-          ),
-        ),
-      ) : null
-
+      const busyLabel = busy ? (BUSY_LABELS[busy] || '处理中…') : ''
+      const validation = validateDraft(draft)
+      const fieldErrors = {}
+      if (draft) {
+        Object.keys(validation.errors).forEach((key) => {
+          if (showAllErrors || touched[key]) fieldErrors[key] = validation.errors[key]
+        })
+      }
+      const credConfigured = Boolean(gitCred.data && gitCred.data.configured === true)
       const credBusy = Boolean(gitCred.busy) || gitCred.loading
-      const credConfigured = gitCred.data?.configured === true
-      const credGit = gitCred.data?.git !== false
-      const gitCredFull = draft ? h('div', { className: 'pd-card' },
-        h('div', { className: 'pd-card-head' },
-          h('div', { className: 'pd-card-heading' },
-            h('div', { className: 'pd-card-titlewrap' },
-              h('h3', { className: 'pd-card-title' }, 'Git HTTPS 凭据'),
-              h('p', { className: 'pd-card-sub' }, 'HTTPS 推送认证；Token 只保存在仓库本地'),
-            ),
-          ),
-          h(Badge, { kind: credConfigured ? 'ok' : 'idle' }, credConfigured ? '已配置' : '未配置'),
-        ),
-        h('p', { className: 'pd-note' }, '用于 HTTPS 的 git push 认证；Token 只写入该仓库的 .git/.git-credentials，不会保存到插件配置，也不会回传到浏览器。'),
-        gitCred.loading && !gitCred.data ? h('p', { className: 'pd-note' }, '正在读取凭据状态…') : null,
-        gitCred.data?.remoteUrl
-          ? h('p', { className: 'pd-note pd-path' }, `当前远程：${gitCred.data.remoteUrl}`)
-          : null,
-        gitCred.data?.credentialFile
-          ? h('p', { className: 'pd-note pd-path' }, `凭据文件：${gitCred.data.credentialFile}`)
-          : null,
-        gitCred.data?.remoteError
-          ? h('p', { className: 'pd-note' }, `远程读取提示：${gitCred.data.remoteError}`)
-          : null,
-        credGit ? h('div', { className: 'pd-grid' },
-          h(Field, { label: 'Git 用户名', hint: 'Gitea 登录名，例如 Nullpwp' },
-            h(TextInput, {
-              value: credUsername,
-              disabled: disabled || credBusy,
-              placeholder: '输入 Gitea 用户名',
-              autoComplete: 'username',
-              onChange: setCredUsername,
-            }),
-          ),
-          h(Field, { label: 'Git Token', hint: credConfigured ? '留空则沿用已保存的 Token' : '在 Gitea 设置中生成' },
-            h(TextInput, {
-              type: 'password',
-              value: credToken,
-              disabled: disabled || credBusy,
-              placeholder: credConfigured ? '留空沿用已保存 Token' : '输入 Gitea Token',
-              autoComplete: 'new-password',
-              onChange: setCredToken,
-            }),
-          ),
-        ) : h('div', { className: 'pd-alert pd-alert-error' }, gitCred.data?.remoteError || '当前工作区不是 Git 仓库，无法配置 HTTPS 凭据。'),
-        credGit && !credUsername.trim() && credToken
-          ? h('div', { className: 'pd-alert pd-alert-warn' }, '请填写 Git 用户名；输入框里的提示文字不算输入。')
-          : null,
-        h('div', { className: 'pd-row' },
-          h('button', {
-            type: 'button',
-            className: 'pd-btn',
-            disabled: disabled || credBusy || !credGit || !credUsername.trim() || (!credToken && !credConfigured),
-            title: !credUsername.trim() ? '请先填写 Git 用户名' : (!credToken && !credConfigured ? '请填写 Token' : '保存到该仓库'),
-            onClick: () => gitCredAction('/git-credentials/save', { username: credUsername.trim(), token: credToken }),
-          }, gitCred.busy === '/git-credentials/save' ? '保存中…' : '保存凭据'),
-          h('button', {
-            type: 'button',
-            className: 'pd-btn',
-            disabled: disabled || credBusy || !credGit || !credUsername.trim() || (!credToken && !credConfigured),
-            onClick: () => gitCredAction('/git-credentials/save', { username: credUsername.trim(), token: credToken, all: true }),
-          }, '保存到所有 Git 仓库'),
-          h('button', {
-            type: 'button',
-            className: 'pd-btn',
-            disabled: disabled || credBusy || !credGit || !credConfigured,
-            onClick: () => gitCredAction('/git-credentials/test'),
-          }, gitCred.busy === '/git-credentials/test' ? '测试中…' : '测试连接'),
-          h('button', {
-            type: 'button',
-            className: 'pd-btn',
-            disabled: disabled || credBusy || !credGit || !credConfigured,
-            onClick: clearGitCredential,
-          }, '清除凭据'),
-          credEditing && credConfigured
-            ? h('button', {
-                type: 'button',
-                className: 'pd-btn',
-                disabled: disabled || credBusy,
-                onClick: () => setCredEditing(false),
-              }, '取消')
-            : null,
-        ),
-        h('p', { className: 'pd-note' }, '凭据文件权限 600；保存后会写入本地 credential.helper，推送时自动使用。'),
-        gitCred.error ? h('div', { className: 'pd-alert pd-alert-error', role: 'alert' }, gitCred.error) : null,
-        credNotice ? h('div', { className: `pd-alert pd-alert-${credNotice.kind}`, role: 'status' }, credNotice.text) : null,
-      ) : null
-
-      const credCompact = credGit && credConfigured && !credEditing
-      const gitCredCard = draft && credCompact ? h('div', { className: 'pd-card' },
-        h('div', { className: 'pd-card-head' },
-          h('div', { className: 'pd-card-heading' },
-            h('div', { className: 'pd-card-titlewrap' },
-              h('h3', { className: 'pd-card-title' }, 'Git HTTPS 凭据'),
-              h('p', { className: 'pd-card-sub' }, 'HTTPS 推送认证；Token 只保存在仓库本地'),
-            ),
-          ),
-          h(Badge, { kind: 'ok' }, '已配置'),
-        ),
-        h('div', { className: 'pd-cred-compact' },
-          h('span', { className: 'pd-cred-line', title: gitCred.data?.credentialFile || '' },
-            `已保存：${gitCred.data?.username || credUsername || '凭据'} · ${gitCred.data?.httpsHost || 'HTTPS'}`,
-          ),
-          h('div', { className: 'pd-row' },
-            h('button', {
-              type: 'button',
-              className: 'pd-btn pd-btn-small',
-              disabled: disabled || credBusy,
-              onClick: () => gitCredAction('/git-credentials/test'),
-            }, gitCred.busy === '/git-credentials/test' ? '测试中…' : '测试连接'),
-            h('button', {
-              type: 'button',
-              className: 'pd-btn pd-btn-small',
-              disabled: disabled || credBusy || !credUsername.trim(),
-              onClick: () => gitCredAction('/git-credentials/save', { username: credUsername.trim(), token: '', all: true }),
-            }, '同步到所有'),
-            h('button', {
-              type: 'button',
-              className: 'pd-btn pd-btn-small',
-              disabled: disabled || credBusy,
-              onClick: () => setCredEditing(true),
-            }, '更换凭据'),
-            h('button', {
-              type: 'button',
-              className: 'pd-btn pd-btn-small',
-              disabled: disabled || credBusy,
-              onClick: clearGitCredential,
-            }, '清除'),
-          ),
-        ),
-        gitCred.data?.credentialFile
-          ? h('p', { className: 'pd-note pd-path' }, `凭据文件：${gitCred.data.credentialFile}`)
-          : null,
-        gitCred.error ? h('div', { className: 'pd-alert pd-alert-error', role: 'alert' }, gitCred.error) : null,
-        credNotice ? h('div', { className: `pd-alert pd-alert-${credNotice.kind}`, role: 'status' }, credNotice.text) : null,
-      ) : gitCredFull
-
-      const serverCard = draft ? h('div', { className: 'pd-card' },
-        h('div', { className: 'pd-card-head' },
-          h('div', { className: 'pd-card-heading' },
-            h('div', { className: 'pd-card-titlewrap' },
-              h('h3', { className: 'pd-card-title' }, '服务器部署'),
-              h('p', { className: 'pd-card-sub' }, 'SSH + tar 流式上传；服务器无需安装 rsync'),
-            ),
-          ),
-          h('button', {
-            type: 'button',
-            className: 'pd-btn pd-btn-small',
-            disabled: !canOperate,
-            onClick: () => runAction('test'),
-          }, busy === 'test' ? '测试中…' : '测试部署连接'),
-        ),
-        h('div', { className: 'pd-grid-server' },
-          h(Field, { label: '服务器地址' },
-            h(TextInput, {
-              value: draft.deployHost,
-              disabled,
-              placeholder: '192.168.1.10 或 example.com',
-              onChange: (value) => update('deployHost', value),
-            }),
-          ),
-          h(Field, { label: '端口' },
-            h(TextInput, {
-              type: 'number',
-              min: 1,
-              max: 65535,
-              value: draft.deployPort,
-              disabled,
-              onChange: (value) => update('deployPort', value),
-            }),
-          ),
-          h(Field, { label: '用户名' },
-            h(TextInput, {
-              value: draft.deployUser,
-              disabled,
-              placeholder: 'root',
-              onChange: (value) => update('deployUser', value),
-            }),
-          ),
-        ),
-        h(Field, { label: '远程部署目录', hint: '必须是绝对路径；部署前会自动创建' },
-          h(TextInput, {
-            value: draft.deployDir,
-            disabled,
-            className: 'pd-mono',
-            placeholder: '/var/www/myapp',
-            onChange: (value) => update('deployDir', value),
-          }),
-        ),
-          h(Field, { label: 'SSH 私钥', hint: '可粘贴路径，或从本机上传私钥文件；上传后自动填入路径，保存后生效' },
-            h('div', { className: 'pd-row' },
-              h(TextInput, {
-                value: draft.identityFile,
-                disabled,
-                className: 'pd-grow pd-mono',
-                placeholder: '~/.ssh/id_ed25519',
-                autoComplete: 'off',
-                onChange: (value) => update('identityFile', value),
-              }),
-              h('button', {
-                type: 'button',
-                className: 'pd-btn pd-btn-small',
-                disabled: disabled || uploadingKey || !selectedId,
-                title: '上传 OpenSSH/PEM 私钥到 DSH',
-                onClick: () => keyFileRef.current?.click(),
-              }, uploadingKey ? '上传中…' : '上传私钥'),
-              h('input', {
-                ref: keyFileRef,
-                type: 'file',
-                accept: '.pem,.key,id_ed25519,id_rsa,id_ecdsa',
-                style: { display: 'none' },
-                onChange: (event) => {
-                  const file = event.target.files && event.target.files[0]
-                  if (file) void uploadPrivateKey(file)
-                },
-              }),
-            ),
-          ),
-        h('details', { className: 'pd-advanced' },
-          h('summary', null,
-            h('span', null, '高级部署选项'),
-            h('span', { className: 'pd-note' }, 'SSH 密码 / 排除文件 / 构建命令 / 后续命令'),
-          ),
-          h('div', { className: 'pd-advanced-body' },
-        h(Field, { label: 'SSH 密码', hint: '不推荐；需要本机安装 sshpass' },
-            h(TextInput, {
-              type: 'password',
-              autoComplete: 'new-password',
-              value: draft.sshPassword,
-              disabled,
-              placeholder: draft.hasPassword ? '已保存密码（留空保持不变）' : '留空则使用密钥/SSH Agent',
-              onChange: (value) => update('sshPassword', value),
-            }),
-        ),
-        h(Checkbox, {
-          checked: draft.clearPassword === true,
-          disabled,
-          onChange: toggleClearPassword,
-        }, '清除已保存的 SSH 密码'),
-        h(Field, { label: '排除文件', hint: '每行一个 tar --exclude 模式，例如 .git、node_modules、.env' },
-          h(TextArea, {
-            value: (Array.isArray(draft.exclude) ? draft.exclude : []).join('\n'),
-            disabled,
-            rows: 3,
-            spellCheck: false,
-            onChange: (value) => update('exclude', value.split(/\r?\n/)),
-          }),
-        ),
-        h('div', { className: 'pd-grid' },
-          h(Field, { label: '构建命令', hint: '可选；部署前在工作区本地执行，失败会中止' },
-            h(TextInput, {
-              value: draft.buildCommand,
-              disabled,
-              placeholder: '例如 npm run build',
-              onChange: (value) => update('buildCommand', value),
-            }),
-          ),
-          h(Field, { label: '远程后续命令', hint: '可选；上传完成后在远程目录执行' },
-            h(TextInput, {
-              value: draft.postCommand,
-              disabled,
-              placeholder: '例如 docker compose up -d',
-              onChange: (value) => update('postCommand', value),
-            }),
-          ),
-          h('p', { className: 'pd-note pd-span-2' }, '部署采用 tar 覆盖上传，不会删除远端已有但本地已删除的文件。'),
-            ),
-          ),
-        ),
-      ) : null
-
-      const actionsCard = h('div', { className: 'pd-card pd-save-bar' },
-        h('button', {
-          type: 'button',
-          className: 'pd-btn pd-btn-primary',
-          disabled: !canOperate,
-          onClick: onSave,
-        }, busy === 'save' ? '保存中…' : '保存设置'),
-        h('span', { className: 'pd-note' }, dirty ? '有未保存的修改' : '设置已保存'),
-      )
-
-      const logCard = log || busy
-        ? h('div', { className: 'pd-card' },
-            h('div', { className: 'pd-card-head' },
-              h('h3', { className: 'pd-card-title' }, '操作日志'),
-              busy ? h('span', { className: 'pd-note' }, busyLabel) : null,
-            ),
-            h('pre', { className: 'pd-log', ref: logRef }, log),
-          )
-        : h('div', { className: 'pd-card pd-log-empty' },
-            h('div', { className: 'pd-card-head' },
-              h('h3', { className: 'pd-card-title' }, '操作日志'),
-              h('span', { className: 'pd-note' }, '执行推送、部署或连接测试后显示输出'),
-            ),
-          )
-
-      const modelProvider = modelCatalog.find((item) => item.provider === globalModel.provider)
-      const providerOptions = modelCatalog.map((item) => h('option', {
-        key: item.provider,
-        value: item.provider,
-      }, item.name || item.provider))
-      if (globalModel.provider && !modelProvider) {
-        providerOptions.push(h('option', { key: globalModel.provider, value: globalModel.provider }, globalModel.provider))
-      }
-      const modelOptions = (modelProvider?.models || []).map((item) => h('option', {
-        key: item.id,
-        value: item.id,
-      }, item.name || item.id))
-      const savedModelListed = (modelProvider?.models || []).some((item) => item.id === globalModel.model)
-      if (globalModel.model && !savedModelListed) {
-        modelOptions.push(h('option', { key: globalModel.model, value: globalModel.model }, globalModel.model))
-      }
-      const modelCard = h('div', { className: 'pd-card pd-model-card' },
-        h('div', { className: 'pd-card-head' },
-          h('div', { className: 'pd-card-heading' },
-            h('h3', { className: 'pd-card-title' }, 'AI 提交模型'),
-            h('p', { className: 'pd-card-sub' }, '全局生效，所有工作区共用；不再跟随会话选择'),
-          ),
-          h(Badge, { kind: globalModel.provider && globalModel.model ? 'ok' : 'idle' },
-            globalModel.provider && globalModel.model ? '已指定' : '未指定'),
-        ),
-        h('div', { className: 'pd-model-row' },
-          h(Field, { label: '服务商' },
-            h('select', {
-              className: 'pd-input pd-select',
-              value: globalModel.provider,
-              disabled: modelLoading || modelBusy,
-              onChange: (event) => {
-                const provider = event.target.value
-                const found = modelCatalog.find((item) => item.provider === provider)
-                setGlobalModel({ provider, model: found?.models?.[0]?.id || '', reasoningEffort: '' })
-                setModelError('')
-                setModelNotice(null)
-              },
-            },
-              h('option', { value: '' }, modelLoading ? '正在读取模型…' : '选择服务商'),
-              providerOptions,
-            ),
-          ),
-          h(Field, { label: '模型' },
-            h('select', {
-              className: 'pd-input pd-select',
-              value: globalModel.model,
-              disabled: modelLoading || modelBusy || !globalModel.provider,
-              onChange: (event) => {
-                setGlobalModel((previous) => ({ ...previous, model: event.target.value, reasoningEffort: '' }))
-                setModelError('')
-                setModelNotice(null)
-              },
-            },
-              h('option', { value: '' }, globalModel.provider ? '选择模型' : '先选择服务商'),
-              modelOptions,
-            ),
-          ),
-          h('button', {
-            type: 'button',
-            className: 'pd-btn pd-btn-primary',
-            disabled: modelLoading || modelBusy || !globalModel.provider || !globalModel.model,
-            onClick: saveGlobalModel,
-          }, modelBusy ? '保存中…' : '保存模型'),
-        ),
-        h('p', { className: 'pd-model-note' }, '生成提交信息时全局使用此模型；未指定时提交会使用默认文案。'),
-        modelError ? h('div', { className: 'pd-alert pd-alert-error', role: 'alert' }, modelError) : null,
-        modelNotice ? h('div', { className: 'pd-alert pd-alert-ok', role: 'status' }, modelNotice) : null,
-      )
-
-      const summary = draft ? h('div', { className: 'pd-summary' },
-        h(SummaryItem, {
-          label: 'Git 推送',
-          value: draft.remote
-            ? `${draft.remote} / ${draft.branch || branchInfo.current || '当前分支'}`
-            : '未配置',
-          kind: draft.remote ? 'ok' : 'idle',
-          mono: true,
-          title: draft.remote
-            ? `${draft.remote} / ${draft.branch || branchInfo.current || '当前分支'}`
-            : '尚未配置远程仓库',
-        }),
-        h(SummaryItem, {
+      const legacyMessage = Boolean(draft && isAutoCommitMessage(draft.commitMessage))
+      const modelDirty = globalModel.provider !== savedGlobalModel.provider
+        || globalModel.model !== savedGlobalModel.model
+        || globalModel.reasoningEffort !== savedGlobalModel.reasoningEffort
+      const statusItems = draft ? [
+        {
+          key: 'git',
+          label: 'Git',
+          value: draft.remote ? draft.remote + ' / ' + (draft.branch || branchInfo.current || '当前分支') : '未配置',
+          ok: Boolean(draft.remote),
+          title: draft.remote ? draft.remote + ' / ' + (draft.branch || branchInfo.current || '当前分支') : '尚未配置远程仓库',
+          onClick: () => setActiveTab('git'),
+        },
+        {
+          key: 'cred',
           label: 'HTTPS 凭据',
-          value: credConfigured ? '已配置' : (credBusy ? '读取中…' : '未配置'),
-          kind: credConfigured ? 'ok' : (credBusy ? 'warn' : 'idle'),
+          value: credBusy ? '读取中…' : (credConfigured ? '已配置' : '未配置'),
+          ok: credConfigured,
           title: credConfigured ? 'HTTPS 推送凭据已保存' : '尚未保存 HTTPS 推送凭据',
-        }),
-        h(SummaryItem, {
+          onClick: () => setActiveTab('git'),
+        },
+        {
+          key: 'deploy',
           label: '服务器部署',
           value: draft.deployHost
-            ? `${draft.deployUser || 'root'}@${draft.deployHost}${draft.deployDir ? `:${draft.deployDir}` : ''}`
+            ? (draft.deployUser || 'root') + '@' + draft.deployHost + (draft.deployDir ? ':' + draft.deployDir : '')
             : '未配置',
-          kind: draft.deployHost && draft.deployDir ? 'ok' : 'idle',
-          mono: true,
+          ok: Boolean(draft.deployHost && draft.deployDir),
           title: draft.deployHost
-            ? `${draft.deployUser || 'root'}@${draft.deployHost}${draft.deployDir ? `:${draft.deployDir}` : ''}`
+            ? (draft.deployUser || 'root') + '@' + draft.deployHost + (draft.deployDir ? ':' + draft.deployDir : '')
             : '尚未配置部署服务器',
-        }),
-      ) : null
+          onClick: () => setActiveTab('deploy'),
+        },
+      ] : []
+      const tabs = [
+        { id: 'git', label: 'Git 推送', icon: PushIcon, dot: credConfigured, dotTitle: 'HTTPS 凭据已配置' },
+        { id: 'deploy', label: '服务器部署', icon: DeployIcon, dot: Boolean(draft && draft.deployHost && draft.deployDir), dotTitle: '部署目标已配置' },
+      ]
+      const picker = h('div', { className: 'pd-toolbar' },
+        h('select', {
+          className: 'pd-input pd-select',
+          'aria-label': '选择工作区',
+          value: selectedId,
+          disabled: disabled || selectableWorkspaces.length === 0,
+          title: selectedWorkspace ? selectedWorkspace.path : '选择工作区',
+          onChange: (event) => selectWorkspace(event.target.value),
+        },
+          selectableWorkspaces.length === 0
+            ? h('option', { value: '' }, '没有可用的 Git 工作区')
+            : selectableWorkspaces.map((item) => h('option', { key: item.id, value: item.id }, item.title + ' — ' + item.path)),
+        ),
+        h('button', {
+          type: 'button',
+          className: 'pd-btn pd-btn-small',
+          disabled: disabled,
+          onClick: onRefresh,
+        }, '刷新'),
+      )
 
-      return h('div', { className: `pd-root${embedded ? ' pd-root-embedded' : ''}` },
+      return h('div', { ref: rootRef, className: 'pd-root' + (embedded ? ' pd-root-embedded' : '') },
         embedded ? null : h('div', { className: 'pd-head' },
           h('div', { className: 'pd-title-row' },
             h('h2', { className: 'pd-title' }, '推送与部署'),
@@ -1211,76 +1493,142 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
           h('p', { className: 'pd-sub' }, '每个工作区单独保存配置：Git 推送 + SSH 部署到指定服务器目录。'),
         ),
         error ? h('div', { className: 'pd-alert pd-alert-error', role: 'alert' }, error) : null,
-        notice ? h('div', { className: `pd-alert pd-alert-${notice.kind}`, role: 'status' }, notice.text) : null,
-        loading
-          ? h('div', { className: 'pd-empty' }, '正在加载工作区…')
-          : selectableWorkspaces.length === 0
+        notice ? h('div', {
+          className: 'pd-alert pd-alert-' + notice.kind,
+          role: notice.kind === 'error' ? 'alert' : 'status',
+        }, notice.text) : null,
+        h('section', { className: 'pd-section' },
+          h(SectionHead, {
+            title: '工作区配置',
+            sub: '每个工作区单独保存；修改后点「保存设置」生效。',
+            right: picker,
+          }),
+          selectedWorkspace ? h('div', { className: 'pd-ws-path', title: selectedWorkspace.path }, selectedWorkspace.path) : null,
+          loading
             ? h('div', { className: 'pd-empty' },
-                workspaces.length === 0
-                  ? '当前没有已注册的工作区。请先创建或打开一个工作区，然后点击刷新。'
-                  : '当前没有可用的 Git 工作区；非 Git 目录已从下拉框中隐藏。',
-                h('div', { className: 'pd-row', style: { marginTop: 8, justifyContent: 'center' } },
+                h('span', { className: 'pd-spinner', 'aria-hidden': 'true' }),
+                h('span', null, '正在加载工作区…'),
+              )
+            : selectableWorkspaces.length === 0
+              ? h('div', { className: 'pd-empty' },
+                  h('span', null, error
+                    ? '无法读取工作区列表，请点击刷新重试。'
+                    : workspaces.length === 0
+                      ? '当前没有已注册的工作区。请先创建或打开一个工作区，然后点击刷新。'
+                      : '当前没有可用的 Git 工作区；非 Git 目录已隐藏。'),
                   h('button', {
                     type: 'button',
-                    className: 'pd-btn',
-                    disabled: busy !== null || loading,
+                    className: 'pd-btn pd-btn-small',
+                    disabled: busy !== null,
                     onClick: onRefresh,
                   }, '刷新'),
-                ),
-              )
-            : h('div', { className: 'pd-ws-toolbar' },
-                h('select', {
-                  className: 'pd-input pd-select',
-                  'aria-label': '选择工作区',
-                  value: selectedId,
-                  disabled,
-                  title: workspaces.length > selectableWorkspaces.length
-                    ? `已隐藏 ${workspaces.length - selectableWorkspaces.length} 个非 Git 工作区`
-                    : '选择工作区',
-                  onChange: (event) => selectWorkspace(event.target.value),
-                }, selectableWorkspaces.map((item) => h('option', {
-                  key: item.id,
-                  value: item.id,
-                }, `${item.title} — ${item.path}`))),
-                h('button', {
-                  type: 'button',
-                  className: 'pd-btn pd-btn-small',
-                  disabled,
-                  onClick: onRefresh,
-                }, '刷新'),
-                h('div', { className: 'pd-row' },
-                  dirty ? h(Badge, { kind: 'warn' }, '有未保存修改') : (draft ? h(Badge, { kind: 'ok' }, '已保存') : null),
-                  busy ? h(Badge, { kind: 'idle' }, busyLabel) : null,
-                ),
-              ),
-        summary,
-        modelCard,
-        draft ? h(React.Fragment, null,
-          h('div', { className: 'pd-tabs', role: 'tablist', 'aria-label': '设置分类' },
-            h('button', {
-              type: 'button',
-              role: 'tab',
-              'aria-selected': activeTab === 'git',
-              className: `pd-tab${activeTab === 'git' ? ' pd-tab-active' : ''}`,
-              onClick: () => setActiveTab('git'),
+                )
+              : draft ? h(React.Fragment, null,
+                  h(StatusLine, { items: statusItems }),
+                  h(SettingsTabs, { tabs, active: activeTab, onChange: setActiveTab }),
+                  activeTab === 'git'
+                    ? h('div', { className: 'pd-tabpanel', role: 'tabpanel', id: 'pd-panel-git', 'aria-labelledby': 'pd-tab-git' },
+                        h('div', { className: 'pd-tab-grid' },
+                          h(GitPushCard, {
+                            draft,
+                            disabled,
+                            branchInfo,
+                            commitAi,
+                            legacyMessage,
+                            workspaceId: selectedId,
+                            errors: fieldErrors,
+                            onUpdate: update,
+                            onBlur: markTouched,
+                            onRefreshBranches: () => loadBranches(selectedId),
+                            onGenerateMessage: () => generateCommitMessage(selectedId),
+                            onClearMessage: () => update('commitMessage', ''),
+                          }),
+                          h(CredentialsCard, {
+                            data: gitCred.data,
+                            loading: gitCred.loading,
+                            busy: gitCred.busy,
+                            error: gitCred.error,
+                            notice: credNotice,
+                            username: credUsername,
+                            token: credToken,
+                            editing: credEditing,
+                            disabled,
+                            confirmClear: credConfirmClear,
+                            onUsername: setCredUsername,
+                            onToken: setCredToken,
+                            onSave: () => gitCredAction('/git-credentials/save', { username: credUsername.trim(), token: credToken }),
+                            onSaveAll: () => gitCredAction('/git-credentials/save', { username: credUsername.trim(), token: credToken, all: true }),
+                            onTest: () => gitCredAction('/git-credentials/test'),
+                            onEdit: () => setCredEditing(true),
+                            onCancel: () => {
+                              setCredEditing(false)
+                              setCredToken('')
+                            },
+                            onRequestClear: requestClearCredential,
+                            onClear: clearGitCredential,
+                          }),
+                        ),
+                      )
+                    : h('div', { className: 'pd-tabpanel', role: 'tabpanel', id: 'pd-panel-deploy', 'aria-labelledby': 'pd-tab-deploy' },
+                        h(DeployCard, {
+                          draft,
+                          disabled,
+                          busy,
+                          canOperate,
+                          errors: fieldErrors,
+                          uploadingKey,
+                          keyFileRef,
+                          onUpdate: update,
+                          onBlur: markTouched,
+                          onPickKey: () => {
+                            if (keyFileRef.current) keyFileRef.current.click()
+                          },
+                          onUploadKey: (file) => { void uploadPrivateKey(file) },
+                          onPasswordChange: updatePassword,
+                          onToggleClearPassword: toggleClearPassword,
+                          onTest: () => { void runAction('test') },
+                        }),
+                      ),
+                  h(OperationLog, {
+                    log,
+                    busy: busy && busy !== 'save' ? busy : null,
+                    label: busyLabel,
+                    logRef,
+                    onClear: () => setLog(''),
+                  }),
+                  h(SaveBar, {
+                    dirty,
+                    busy,
+                    disabled: !selectedId || loading || busy !== null,
+                    onSave,
+                    onRestore,
+                  }),
+                ) : null,
+        ),
+        h('section', { className: 'pd-section' },
+          h(SectionHead, { title: '全局设置', sub: '跨工作区共用，单独保存。' }),
+          h(GlobalModelCard, {
+            catalog: modelCatalog,
+            value: globalModel,
+            loading: modelLoading,
+            busy: modelBusy,
+            dirty: modelDirty,
+            error: modelError,
+            notice: modelNotice,
+            onChangeProvider: (provider) => {
+              const found = modelCatalog.find((item) => item.provider === provider)
+              setGlobalModel({ provider, model: found && found.models && found.models[0] ? found.models[0].id : '', reasoningEffort: '' })
+              setModelError('')
+              setModelNotice(null)
             },
-              'Git 推送',
-              credConfigured ? h('span', { className: 'pd-tab-dot', title: 'HTTPS 凭据已配置' }) : null,
-            ),
-            h('button', {
-              type: 'button',
-              role: 'tab',
-              'aria-selected': activeTab === 'deploy',
-              className: `pd-tab${activeTab === 'deploy' ? ' pd-tab-active' : ''}`,
-              onClick: () => setActiveTab('deploy'),
-            }, '服务器部署'),
-          ),
-          activeTab === 'git'
-            ? h('div', { className: 'pd-tab-grid', role: 'tabpanel' }, gitCard, gitCredCard)
-            : h('div', { className: 'pd-tabpanel', role: 'tabpanel' }, serverCard),
-          actionsCard,
-          logCard,
-        ) : null,
+            onChangeModel: (model) => {
+              setGlobalModel((previous) => ({ ...previous, model, reasoningEffort: '' }))
+              setModelError('')
+              setModelNotice(null)
+            },
+            onSave: () => { void saveGlobalModel() },
+          }),
+        ),
       )
     }
 
@@ -1788,11 +2136,7 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
         const DetailSection = (props) => {
           if (!isOwnSubject(props?.subject)) return null
           return h('section', { className: 'pd-detail-section' },
-            h('div', { className: 'pd-detail-head' },
-              h('h2', { className: 'pd-detail-title' }, '配置'),
-              h('p', { className: 'pd-detail-sub' }, '每个工作区单独保存；修改后点「保存设置」生效。'),
-            ),
-            h(PushDeploySection, { pluginCtx: ctx, embedded: true }),
+            h(PushDeploySection, { embedded: true }),
           )
         }
         ctx.slots.inject('plugins.detail.section', () => ctx.slots.register({
