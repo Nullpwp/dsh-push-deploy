@@ -1,0 +1,29 @@
+{
+  "name": "@local/dsh-push-deploy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Push each workspace to a Git remote and deploy it to a server over SSH, with per-workspace settings.",
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  }
+}

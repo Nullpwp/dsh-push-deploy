@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Push & Deploy",
+    "description": "Push the selected workspace to a Git remote and deploy it to a server over SSH."
+  }
+}

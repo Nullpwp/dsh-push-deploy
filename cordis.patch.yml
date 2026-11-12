@@ -1,0 +1,3 @@
+- insert:
+    - id: push-deploy
+      name: '@local/dsh-push-deploy'
