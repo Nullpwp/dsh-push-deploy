@@ -11,7 +11,6 @@ window.__ModuleLoader__.load({
     const { useCallback, useEffect, useRef, useState } = React
 
     const API = '/push-deploy'
-    const PACKAGE_NAME = '@local/dsh-push-deploy'
     const STORAGE_KEY = 'dsh-push-deploy:workspace'
     const STYLE_ID = 'dsh-push-deploy-style'
     const ACTION_LABELS = {
@@ -29,11 +28,7 @@ window.__ModuleLoader__.load({
 
     const CSS = `
 .pd-root { display:flex; flex-direction:column; gap:16px; width:100%; max-width:1120px; color:var(--dsw-alias-label-primary); font-size:13px; line-height:1.55; }
-.pd-root-embedded { max-width:100%; }
-.pd-detail-section { display:flex; flex-direction:column; gap:12px; }
-.pd-detail-head { display:flex; flex-direction:column; gap:2px; }
-.pd-detail-title { margin:0; font-size:14px; font-weight:500; line-height:20px; }
-.pd-detail-sub { margin:0; font-size:12px; line-height:18px; color:var(--dsw-alias-label-secondary); }
+.pd-root-embedded { max-width:100%; padding-top:8px; }
 .pd-head { display:flex; flex-direction:column; gap:3px; }
 .pd-title { margin:0; font-size:18px; font-weight:600; letter-spacing:-0.01em; }
 .pd-sub { margin:0; font-size:12px; color:var(--dsw-alias-label-secondary); }
@@ -55,6 +50,7 @@ window.__ModuleLoader__.load({
 .pd-statuslabel { font-size:10px; font-weight:600; letter-spacing:.04em; color:var(--dsw-alias-label-secondary); text-transform:uppercase; }
 .pd-statusvalue { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:11px; }
 .pd-main-grid { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); gap:12px; align-items:start; min-width:0; }
+.pd-root-embedded .pd-main-grid { grid-template-columns:1fr; }
 .pd-card { display:flex; flex-direction:column; gap:10px; min-width:0; padding:13px 14px; border:1px solid var(--dsw-alias-border-l1); border-radius:10px; background:var(--dsw-alias-bg-layer-1); }
 .pd-card-head { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
 .pd-card-title { margin:0; font-size:14px; font-weight:600; }
@@ -1621,33 +1617,36 @@ window.__ModuleLoader__.load({
       return 'Git 推送'
     }
 
-    function isOwnSubject(subject) {
-      if (!subject || typeof subject !== 'object') return false
-      if (subject.kind === 'bundle') return subject.pkg?.name === PACKAGE_NAME
-      if (subject.kind === 'row') {
-        return subject.pkg?.name === PACKAGE_NAME || subject.row?.moduleName === PACKAGE_NAME
-      }
-      return false
+    function SettingsNavIcon(props) {
+      const size = props && props.size ? props.size : 16
+      return h('svg', {
+        width: size, height: size, viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': 'true',
+      },
+        h('path', {
+          d: 'M8 10.5V2.5M4.8 5.7 8 2.5l3.2 3.2M2.8 13h10.4',
+          stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round',
+        }),
+      )
     }
 
     return {
       inject: ['slots'],
       apply(ctx) {
         ensureStyles()
-        // The configuration lives on the plugin's own detail page in the
-        // Plugins panel, rendered only for this bundle (or one of its rows).
-        const DetailSection = (props) => {
-          if (!isOwnSubject(props?.subject)) return null
-          return h('section', { className: 'pd-detail-section' },
-            h(PushSettingsSection, { embedded: true }),
-          )
-        }
-        ctx.slots.inject('plugins.detail.section', () => ctx.slots.register({
-          name: 'plugins.detail.section',
-          id: 'push-deploy-config',
-          order: 10,
+        // The configuration lives in the global Settings dialog.
+        const SettingsSection = () => h(PushSettingsSection, { embedded: true })
+        ctx.slots.inject('settings.section', () => ctx.slots.register({
+          name: 'settings.section',
+          id: 'push-deploy',
+          order: 26,
           label: () => resolveLabel(ctx),
-        }, DetailSection))
+        }, SettingsSection))
+        ctx.slots.inject('settings.section.icon', () => ctx.slots.register({
+          name: 'settings.section.icon',
+          id: 'push-deploy',
+          order: 26,
+          label: () => resolveLabel(ctx),
+        }, SettingsNavIcon))
         ctx.slots.inject('conversation.session.header.actions', () => ctx.slots.register({
           name: 'conversation.session.header.actions',
           id: 'push-deploy-actions',
