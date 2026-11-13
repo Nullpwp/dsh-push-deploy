@@ -1,5 +1,3 @@
-import crypto from 'node:crypto'
-import { constants as fsConstants } from 'node:fs'
 import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
@@ -16,26 +14,11 @@ const DEFAULT_TIMEOUT_MS = 120000
 const DSH_HOME = process.env.DSH_HOME?.trim() || path.join(os.homedir(), '.dsh')
 const STORE_DIR = path.join(DSH_HOME, 'push-deploy')
 const STORE_FILE = path.join(STORE_DIR, 'config.json')
-const KEYS_DIR = path.join(STORE_DIR, 'keys')
-const MAX_KEY_BYTES = 64 * 1024
-
-const DEFAULT_SETTINGS = {
-  commitModel: { provider: '', model: '', reasoningEffort: '' },
-}
 
 const DEFAULT_CONFIG = {
   remote: 'origin',
   branch: '',
   commitMessage: '',
-  deployHost: '',
-  deployPort: 22,
-  deployUser: 'root',
-  deployDir: '',
-  identityFile: '',
-  sshPassword: '',
-  exclude: ['.git', 'node_modules'],
-  buildCommand: '',
-  postCommand: '',
 }
 
 const busy = new Set()
@@ -54,80 +37,37 @@ function cleanLine(value, maxLength) {
     .slice(0, maxLength)
 }
 
-function cleanMultiline(value, maxLength) {
-  if (value === undefined || value === null) return ''
-  return String(value)
-    .replace(/\u0000/g, '')
-    .replace(/\r\n?/g, '\n')
-    .trim()
-    .slice(0, maxLength)
-}
-
-function normalizePort(value, previousValue) {
-  if (value === undefined || value === null || value === '') {
-    const previous = Number(previousValue)
-    return Number.isInteger(previous) && previous >= 1 && previous <= 65535 ? previous : DEFAULT_CONFIG.deployPort
-  }
-  const port = Number(value)
-  if (!Number.isInteger(port) || port < 1 || port > 65535) {
-    throw httpError(400, '端口必须是 1-65535 的整数')
-  }
-  return port
-}
-
-function normalizeExclude(raw, previous) {
-  if (raw === undefined) {
-    if (Array.isArray(previous)) {
-      return previous.map((item) => cleanLine(item, 300)).filter(Boolean).slice(0, 100)
-    }
-    return [...DEFAULT_CONFIG.exclude]
-  }
-  const source = Array.isArray(raw) ? raw : String(raw).split(/\r?\n|,/)
-  const excludes = []
-  for (const item of source) {
-    const pattern = cleanLine(item, 300).replace(/^\.\//, '')
-    if (pattern && !excludes.includes(pattern)) excludes.push(pattern)
-    if (excludes.length >= 100) break
-  }
-  return excludes
-}
-
 function normalizeConfig(raw, previous = {}) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     throw httpError(400, '配置格式无效')
   }
   const prev = previous && typeof previous === 'object' ? previous : {}
-
-  const config = {}
-  config.remote = cleanLine(raw.remote, 300) || cleanLine(prev.remote, 300) || DEFAULT_CONFIG.remote
-  config.branch = cleanLine(raw.branch, 200)
-  config.commitMessage = cleanLine(raw.commitMessage, 500)
-  config.deployHost = cleanLine(raw.deployHost, 300)
-  config.deployPort = normalizePort(raw.deployPort, prev.deployPort)
-  config.deployUser = cleanLine(raw.deployUser, 100) || DEFAULT_CONFIG.deployUser
-  config.deployDir = cleanLine(raw.deployDir, 1000)
-  config.identityFile = cleanLine(raw.identityFile, 1000)
-  config.exclude = normalizeExclude(raw.exclude, prev.exclude)
-  config.buildCommand = cleanMultiline(raw.buildCommand, 4000)
-  config.postCommand = cleanMultiline(raw.postCommand, 4000)
-
-  if (raw.clearPassword === true) {
-    config.sshPassword = ''
-  } else {
-    const typed = typeof raw.sshPassword === 'string' ? raw.sshPassword.slice(0, 500) : ''
-    config.sshPassword = typed.length > 0
-      ? typed
-      : (typeof prev.sshPassword === 'string' ? prev.sshPassword.slice(0, 500) : '')
+  return {
+    remote: cleanLine(raw.remote, 300) || cleanLine(prev.remote, 300) || DEFAULT_CONFIG.remote,
+    branch: cleanLine(raw.branch, 200),
+    commitMessage: cleanLine(raw.commitMessage, 500),
   }
+}
 
-  return config
+function sanitizeWorkspaces(workspaces) {
+  const next = {}
+  let changed = false
+  for (const [key, value] of Object.entries(workspaces || {})) {
+    const source = value && typeof value === 'object' && !Array.isArray(value) ? value : {}
+    const config = normalizeConfig(source, {})
+    if (JSON.stringify(config) !== JSON.stringify(source)) changed = true
+    next[key] = config
+  }
+  return { workspaces: next, changed }
 }
 
 function publicConfig(stored) {
   const merged = { ...DEFAULT_CONFIG, ...(stored && typeof stored === 'object' ? stored : {}) }
-  if (!Array.isArray(merged.exclude)) merged.exclude = [...DEFAULT_CONFIG.exclude]
-  const hasPassword = typeof merged.sshPassword === 'string' && merged.sshPassword.length > 0
-  return { ...merged, sshPassword: '', hasPassword }
+  return {
+    remote: cleanLine(merged.remote, 300) || DEFAULT_CONFIG.remote,
+    branch: cleanLine(merged.branch, 200),
+    commitMessage: cleanLine(merged.commitMessage, 500),
+  }
 }
 
 function normalizeCommitModel(raw) {
@@ -148,16 +88,6 @@ function emptyStore() {
   return { version: 1, settings: normalizeSettings({}), workspaces: {} }
 }
 
-function expandHome(value, baseDir) {
-  if (value === '~') return os.homedir()
-  if (value.startsWith('~/')) return path.join(os.homedir(), value.slice(2))
-  return path.isAbsolute(value) ? value : path.resolve(baseDir, value)
-}
-
-function isSshpassCommand(command) {
-  return command === 'sshpass' || command.endsWith('/sshpass')
-}
-
 function shellQuote(value) {
   const text = String(value)
   if (text === '') return "''"
@@ -172,37 +102,7 @@ function quoteForDisplay(value) {
 }
 
 function displayArgv(argv) {
-  const output = []
-  const redact = isSshpassCommand(argv[0] || '')
-  for (let index = 0; index < argv.length; index += 1) {
-    const value = argv[index]
-    if (redact && value === '-p' && index + 1 < argv.length) {
-      output.push('-p', '***')
-      index += 1
-      continue
-    }
-    output.push(quoteForDisplay(value))
-  }
-  return output.join(' ')
-}
-
-function sshInvocation(config) {
-  const prefix = []
-  if (config.sshPassword) prefix.push(config.sshpassPath || 'sshpass', '-p', config.sshPassword)
-
-  const args = ['ssh']
-  args.push('-p', String(config.deployPort))
-  if (config.identityFile) args.push('-i', config.identityFile)
-  args.push(
-    '-o', 'StrictHostKeyChecking=accept-new',
-    '-o', 'ConnectTimeout=15',
-    '-o', 'ServerAliveInterval=30',
-    '-o', 'ServerAliveCountMax=4',
-    '-o', 'LogLevel=ERROR',
-  )
-  if (!config.sshPassword) args.push('-o', 'BatchMode=yes')
-  args.push(`${config.deployUser}@${config.deployHost}`)
-  return { prefix, args }
+  return argv.map((value) => quoteForDisplay(value)).join(' ')
 }
 
 function validateBranch(branch) {
@@ -224,80 +124,6 @@ function validatePushConfig(config) {
     throw httpError(400, '远程仓库名称或 URL 无效')
   }
   if (config.branch) validateBranch(config.branch)
-}
-
-async function resolveSshpass(ctx) {
-  try {
-    return await ctx.subprocess.resolveExecutable('sshpass')
-  } catch {
-    const fallback = path.join(os.homedir(), '.local', 'bin', 'sshpass')
-    try {
-      await fs.access(fallback, fsConstants.X_OK)
-      return fallback
-    } catch {
-      return ''
-    }
-  }
-}
-
-async function prepareDeployConfig(ctx, raw, workspacePath, requireDir = true) {
-  const config = { ...DEFAULT_CONFIG, ...raw }
-
-  const host = cleanLine(config.deployHost, 300)
-  if (!host) throw httpError(400, '请填写部署服务器地址')
-  const bracketedIpv6 = /^\[[0-9A-Fa-f:.]+\]$/.test(host)
-  if (!bracketedIpv6 && !/^[A-Za-z0-9._-]+$/.test(host)) {
-    throw httpError(400, '服务器地址格式无效（IPv6 请使用 [地址] 形式）')
-  }
-
-  const user = cleanLine(config.deployUser, 100) || DEFAULT_CONFIG.deployUser
-  if (!/^[A-Za-z0-9._-]+$/.test(user)) {
-    throw httpError(400, '服务器用户名格式无效')
-  }
-
-  const port = Number(config.deployPort)
-  if (!Number.isInteger(port) || port < 1 || port > 65535) {
-    throw httpError(400, '端口必须是 1-65535 的整数')
-  }
-
-  let deployDir = ''
-  const rawDir = cleanLine(config.deployDir, 1000)
-  if (requireDir || rawDir) {
-    if (!rawDir) throw httpError(400, '请填写远程部署目录，例如 /var/www/myapp')
-    if (!rawDir.startsWith('/')) throw httpError(400, '远程部署目录必须是绝对路径')
-    if (rawDir.split('/').includes('..')) throw httpError(400, '远程部署目录不能包含 ..')
-    deployDir = path.posix.normalize(rawDir)
-    if (deployDir === '/' || deployDir === '.') throw httpError(400, '不能部署到根目录')
-  }
-
-  let identityFile = ''
-  if (config.identityFile) {
-    identityFile = expandHome(cleanLine(config.identityFile, 1000), workspacePath)
-    const stat = await fs.stat(identityFile).catch(() => null)
-    if (!stat || !stat.isFile()) {
-      throw httpError(400, `SSH 私钥文件不存在：${identityFile}`)
-    }
-  }
-
-  const password = typeof config.sshPassword === 'string' ? config.sshPassword : ''
-  let sshpassPath = ''
-  if (password) {
-    sshpassPath = await resolveSshpass(ctx)
-    if (!sshpassPath) {
-      throw httpError(400, '已填写 SSH 密码，但本机没有安装 sshpass。请改用 SSH 密钥，或安装 sshpass 后重试。')
-    }
-  }
-
-  return {
-    ...config,
-    deployHost: host,
-    deployUser: user,
-    deployPort: port,
-    deployDir,
-    identityFile,
-    sshPassword: password,
-    sshpassPath,
-  }
 }
 
 function findWorkspace(ctx, workspaceId) {
@@ -840,7 +666,29 @@ async function gitCredentialsTestRoute(ctx, req) {
   return { ok: true, ...await testGitCredentials(ctx, workspace) }
 }
 
+let storeMigration = null
+
+async function migrateLegacyStore() {
+  try {
+    const text = await fs.readFile(STORE_FILE, 'utf8')
+    const data = JSON.parse(text)
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return
+    if (!data.workspaces || typeof data.workspaces !== 'object' || Array.isArray(data.workspaces)) return
+    const store = { version: 1, settings: normalizeSettings(data.settings), workspaces: data.workspaces }
+    const sanitized = sanitizeWorkspaces(store.workspaces)
+    if (!sanitized.changed) return
+    store.workspaces = sanitized.workspaces
+    await writeStore(store)
+  } catch {}
+}
+
+async function ensureStoreMigrated() {
+  if (!storeMigration) storeMigration = migrateLegacyStore()
+  await storeMigration
+}
+
 async function readStore() {
+  await ensureStoreMigrated()
   try {
     const text = await fs.readFile(STORE_FILE, 'utf8')
     const data = JSON.parse(text)
@@ -848,7 +696,10 @@ async function readStore() {
     if (!data.workspaces || typeof data.workspaces !== 'object' || Array.isArray(data.workspaces)) {
       return emptyStore()
     }
-    return { version: 1, settings: normalizeSettings(data.settings), workspaces: data.workspaces }
+    const store = { version: 1, settings: normalizeSettings(data.settings), workspaces: data.workspaces }
+    const sanitized = sanitizeWorkspaces(store.workspaces)
+    store.workspaces = sanitized.workspaces
+    return store
   } catch (error) {
     if (error?.code === 'ENOENT') return emptyStore()
     if (error instanceof SyntaxError) {
@@ -1012,72 +863,6 @@ async function stateRoute(ctx) {
   }
 }
 
-function sanitizeKeyFileName(value) {
-  const base = path.basename(cleanLine(value, 160) || 'id_ed25519')
-  const safe = base
-    .replace(/[^A-Za-z0-9._-]/g, '_')
-    .replace(/^\.+/, '')
-    .slice(0, 96)
-  return safe || 'id_ed25519'
-}
-
-async function uploadKeyRoute(ctx, req) {
-  const body = await readJsonBody(req)
-  const workspace = findWorkspace(ctx, body.workspaceId)
-  const raw = String(body.content ?? '')
-  if (!raw.trim()) throw httpError(400, '私钥文件为空')
-  if (Buffer.byteLength(raw, 'utf8') > MAX_KEY_BYTES) {
-    throw httpError(413, '私钥文件过大（上限 64 KiB）')
-  }
-
-  const text = `${raw.replace(/\r\n?/g, '\n').trim()}\n`
-  if (!/^-----BEGIN (?:OPENSSH|RSA|EC|DSA) PRIVATE KEY-----/.test(text) ||
-      !/-----END (?:OPENSSH|RSA|EC|DSA) PRIVATE KEY-----/.test(text)) {
-    throw httpError(400, '不是有效的 PEM/OpenSSH 私钥文件')
-  }
-
-  const filename = sanitizeKeyFileName(body.filename)
-  const hash = crypto.createHash('sha256').update(text, 'utf8').digest('hex').slice(0, 16)
-  await fs.mkdir(KEYS_DIR, { recursive: true, mode: 0o700 })
-  await fs.chmod(KEYS_DIR, 0o700).catch(() => {})
-  const target = path.join(KEYS_DIR, `${hash}-${filename}`)
-  const temp = path.join(KEYS_DIR, `.upload-${process.pid}-${Date.now()}`)
-
-  try {
-    await fs.writeFile(temp, text, { mode: 0o600 })
-    await fs.chmod(temp, 0o600).catch(() => {})
-    const check = await spawnCollect(ctx, ['ssh-keygen', '-y', '-P', '', '-f', temp], {
-      cwd: KEYS_DIR,
-      timeoutMs: 15000,
-    })
-    if (!check.ok) {
-      const detail = String(check.output || '').trim().slice(0, 500)
-      throw httpError(400, `私钥校验失败${detail ? `：${detail}` : '，请确认文件未加密且格式正确'}`)
-    }
-    await fs.rename(temp, target)
-    await fs.chmod(target, 0o600).catch(() => {})
-  } catch (error) {
-    await fs.rm(temp, { force: true }).catch(() => {})
-    throw error
-  }
-
-  const fingerprintResult = await spawnCollect(ctx, ['ssh-keygen', '-lf', target], {
-    cwd: KEYS_DIR,
-    timeoutMs: 15000,
-  })
-  const fingerprint = fingerprintResult.ok
-    ? (String(fingerprintResult.output || '').match(/SHA256:[A-Za-z0-9+/=]+/) || [''])[0]
-    : ''
-
-  return {
-    ok: true,
-    path: target,
-    filename,
-    fingerprint,
-    workspaceId: String(workspace.id),
-  }
-}
-
 async function saveRoute(ctx, req) {
   const body = await readJsonBody(req)
   const workspace = findWorkspace(ctx, body.workspaceId)
@@ -1092,7 +877,7 @@ async function saveRoute(ctx, req) {
 async function runRoute(ctx, req) {
   const body = await readJsonBody(req)
   const action = String(body.action || '')
-  if (!['commit', 'push', 'deploy', 'both', 'test'].includes(action)) {
+  if (!['commit', 'push'].includes(action)) {
     throw httpError(400, '操作类型无效')
   }
 
@@ -1100,8 +885,6 @@ async function runRoute(ctx, req) {
   const data = await readStore()
   const stored = data.workspaces[workspace.path]
   const config = { ...DEFAULT_CONFIG, ...(stored && typeof stored === 'object' ? stored : {}) }
-  if (!Array.isArray(config.exclude)) config.exclude = [...DEFAULT_CONFIG.exclude]
-  if (typeof config.sshPassword !== 'string') config.sshPassword = ''
 
   if (busy.has(workspace.path)) throw httpError(409, '该工作区正在执行操作，请稍候')
   busy.add(workspace.path)
@@ -1109,35 +892,11 @@ async function runRoute(ctx, req) {
   const startedAt = new Date().toISOString()
   try {
     const steps = []
-
-    if (action === 'test') {
-      const deployConfig = await prepareDeployConfig(ctx, config, workspace.path, false)
-      steps.push(await testSsh(ctx, workspace, deployConfig))
-    } else if (action === 'commit') {
+    if (action === 'commit') {
       steps.push(...await commitWorkspace(ctx, workspace, config))
     } else {
-      let deployConfig = null
-      if (action === 'push' || action === 'both') validatePushConfig(config)
-      if (action === 'deploy' || action === 'both') {
-        deployConfig = await prepareDeployConfig(ctx, config, workspace.path)
-      }
-
-      if (action === 'push' || action === 'both') {
-        steps.push(...await pushWorkspace(ctx, workspace, config))
-      }
-
-      const pushSucceeded = steps.every((step) => step.ok)
-      if (action === 'both' && !pushSucceeded) {
-        steps.push({
-          label: '部署',
-          command: '',
-          ok: false,
-          skipped: true,
-          output: '推送失败，已跳过部署。',
-        })
-      } else if (action === 'deploy' || action === 'both') {
-        steps.push(...await deployWorkspace(ctx, workspace, deployConfig))
-      }
+      validatePushConfig(config)
+      steps.push(...await pushWorkspace(ctx, workspace, config))
     }
 
     const ok = steps.length > 0 && steps.every((step) => step.ok)
@@ -1202,10 +961,6 @@ async function handleRequest(ctx, req) {
   if (subpath === 'commit-message') {
     if (req.method !== 'POST') throw httpError(405, '仅支持 POST')
     return { status: 200, body: await commitMessageRoute(ctx, req) }
-  }
-  if (subpath === 'upload-key') {
-    if (req.method !== 'POST') throw httpError(405, '仅支持 POST')
-    return { status: 200, body: await uploadKeyRoute(ctx, req) }
   }
   if (subpath === 'save') {
     if (req.method !== 'POST') throw httpError(405, '仅支持 POST')
@@ -1498,174 +1253,4 @@ async function pushWorkspace(ctx, workspace, config) {
   const pushStep = await git(['push', '--', config.remote || DEFAULT_CONFIG.remote, target], 300000)
   steps.push(pushStep)
   return steps
-}
-
-async function testSsh(ctx, workspace, config) {
-  const ssh = sshInvocation(config)
-  const argv = [...ssh.prefix, ...ssh.args, 'echo push-deploy-ok']
-  return spawnStep(ctx, 'SSH 连接测试', argv, {
-    cwd: workspace.path,
-    timeoutMs: 30000,
-  })
-}
-
-async function deployWorkspace(ctx, workspace, config) {
-  const steps = []
-
-  if (config.buildCommand) {
-    const buildStep = await spawnStep(ctx, '执行构建命令', ['/bin/sh', '-lc', config.buildCommand], {
-      cwd: workspace.path,
-      timeoutMs: 600000,
-    })
-    steps.push(buildStep)
-    if (!buildStep.ok) return steps
-  }
-
-  const ssh = sshInvocation(config)
-  const mkdirStep = await spawnStep(ctx, '创建远程目录', [
-    ...ssh.prefix,
-    ...ssh.args,
-    `mkdir -p -- ${shellQuote(config.deployDir)}`,
-  ], {
-    cwd: workspace.path,
-    timeoutMs: 30000,
-  })
-  steps.push(mkdirStep)
-  if (!mkdirStep.ok) return steps
-
-  steps.push(await streamArchive(ctx, workspace, config))
-  if (!steps[steps.length - 1].ok) return steps
-
-  if (config.postCommand) {
-    const postStep = await spawnStep(ctx, '执行远程后续命令', [
-      ...ssh.prefix,
-      ...ssh.args,
-      `cd -- ${shellQuote(config.deployDir)} && sh -lc ${shellQuote(config.postCommand)}`,
-    ], {
-      cwd: workspace.path,
-      timeoutMs: 600000,
-    })
-    steps.push(postStep)
-  }
-
-  return steps
-}
-
-function failedStreamStep(tarArgs, sshArgv, started, message) {
-  return {
-    label: '上传文件（tar over SSH）',
-    command: `${displayArgv(tarArgs)} | ${displayArgv(sshArgv)}`,
-    ok: false,
-    code: null,
-    output: message,
-    durationMs: Date.now() - started,
-  }
-}
-
-async function streamArchive(ctx, workspace, config) {
-  const started = Date.now()
-  const tarArgs = ['tar', '-czf', '-']
-  for (const pattern of config.exclude) tarArgs.push(`--exclude=${pattern}`)
-  tarArgs.push('.')
-
-  const ssh = sshInvocation(config)
-  const remoteCommand = `tar -xzf - -C ${shellQuote(config.deployDir)}`
-  const sshArgv = [...ssh.prefix, ...ssh.args, remoteCommand]
-
-  let tarHandle
-  let sshHandle
-  const cleanup = () => {
-    try {
-      tarHandle?.terminate()
-    } catch {}
-    try {
-      sshHandle?.terminate()
-    } catch {}
-  }
-
-  try {
-    tarHandle = ctx.subprocess.spawn({
-      argv: tarArgs,
-      cwd: workspace.path,
-      stdio: {
-        stdin: 'ignore',
-        stdout: 'pipe',
-        stderr: { maxBytes: MAX_COLLECT_BYTES },
-      },
-      graceMs: 5000,
-    })
-    sshHandle = ctx.subprocess.spawn({
-      argv: sshArgv,
-      cwd: workspace.path,
-      stdio: {
-        stdin: 'pipe',
-        stdout: { maxBytes: MAX_COLLECT_BYTES },
-        stderr: { maxBytes: MAX_COLLECT_BYTES },
-      },
-      graceMs: 5000,
-    })
-  } catch (error) {
-    cleanup()
-    return failedStreamStep(tarArgs, sshArgv, started, `无法启动命令：${error.message}`)
-  }
-
-  if (!tarHandle.stdout || !sshHandle.stdin) {
-    cleanup()
-    return failedStreamStep(tarArgs, sshArgv, started, '子进程没有提供可用的管道。')
-  }
-
-  let timedOut = false
-  let pipeError = null
-  const timer = setTimeout(() => {
-    timedOut = true
-    cleanup()
-  }, 30 * 60 * 1000)
-
-  const onStreamError = (error) => {
-    if (!pipeError) pipeError = error
-    cleanup()
-  }
-  tarHandle.stdout.on('error', onStreamError)
-  sshHandle.stdin.on('error', onStreamError)
-
-  try {
-    tarHandle.stdout.pipe(sshHandle.stdin)
-  } catch (error) {
-    clearTimeout(timer)
-    cleanup()
-    return failedStreamStep(tarArgs, sshArgv, started, `无法建立 tar/SSH 管道：${error.message}`)
-  }
-
-  let tarResult
-  let sshResult
-  try {
-    [tarResult, sshResult] = await Promise.all([tarHandle.done, sshHandle.done])
-  } catch (error) {
-    clearTimeout(timer)
-    cleanup()
-    return failedStreamStep(tarArgs, sshArgv, started, `进程异常：${error.message}`)
-  }
-  clearTimeout(timer)
-
-  const tarStderr = readReader(tarHandle.collected.stderr)
-  const sshStdout = readReader(sshHandle.collected.stdout)
-  const sshStderr = readReader(sshHandle.collected.stderr)
-  const parts = []
-  if (tarStderr.text) parts.push(tarStderr.text)
-  if (sshStdout.text) parts.push(sshStdout.text)
-  if (sshStderr.text) parts.push(sshStderr.text)
-  if (pipeError) parts.push(`[管道错误] ${pipeError.message}`)
-  if (timedOut) parts.push('[执行超时，已终止]')
-  if (tarStderr.lossy || sshStdout.lossy || sshStderr.lossy) parts.push('[部分输出已截断]')
-
-  const ok = !timedOut && !pipeError && tarResult.exitCode === 0 && sshResult.exitCode === 0
-  return {
-    label: '上传文件（tar over SSH）',
-    command: `${displayArgv(tarArgs)} | ${displayArgv(sshArgv)}`,
-    ok,
-    code: sshResult.exitCode ?? tarResult.exitCode,
-    signal: sshResult.signal ?? tarResult.signal ?? null,
-    output: clipOutput(parts.join('\n') || (ok ? '上传完成。' : '上传失败，未捕获到输出。')),
-    durationMs: Date.now() - started,
-  }
 }

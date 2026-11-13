@@ -17,23 +17,14 @@ window.__ModuleLoader__.load({
     const ACTION_LABELS = {
       commit: '提交',
       push: '推送',
-      deploy: '部署',
-      both: '推送并部署',
-      test: '部署连接测试',
     }
     const BUSY_LABELS = {
-      save: '正在保存设置…',
       commit: '正在提交…',
       push: '正在推送…',
-      deploy: '正在部署…',
-      both: '正在推送并部署…',
-      test: '正在测试 SSH…',
     }
     const TASK_BADGE_LABELS = {
       commit: { running: '提交中', done: '提交完成', error: '提交失败' },
       push: { running: '推送中', done: '推送完成', error: '推送失败' },
-      deploy: { running: '部署中', done: '部署完成', error: '部署失败' },
-      both: { running: '推送部署中', done: '推送部署完成', error: '推送部署失败' },
     }
 
     const CSS = `
@@ -63,13 +54,7 @@ window.__ModuleLoader__.load({
 .pd-statusitem[data-ok="false"] .pd-statusvalue { color:var(--dsw-alias-label-secondary); }
 .pd-statuslabel { font-size:10px; font-weight:600; letter-spacing:.04em; color:var(--dsw-alias-label-secondary); text-transform:uppercase; }
 .pd-statusvalue { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:11px; }
-.pd-tabs { display:flex; gap:3px; padding:3px; border:1px solid var(--dsw-alias-border-l1); border-radius:10px; background:var(--dsw-alias-bg-layer-1); width:max-content; max-width:100%; overflow-x:auto; }
-.pd-tab { box-sizing:border-box; display:inline-flex; align-items:center; gap:6px; padding:6px 14px; border:1px solid transparent; border-radius:7px; background:transparent; color:var(--dsw-alias-label-secondary); font:inherit; font-size:12px; font-weight:500; cursor:pointer; white-space:nowrap; }
-.pd-tab:hover { color:var(--dsw-alias-label-primary); background:var(--dsw-alias-bg-layer-2); }
-.pd-tab.pd-tab-active { color:var(--dsw-alias-label-primary); background:var(--dsw-alias-bg-base); border-color:var(--dsw-alias-border-l1); }
-.pd-tab-dot { width:6px; height:6px; flex:none; border-radius:50%; background:var(--dsw-alias-state-success-primary); }
-.pd-tabpanel { display:flex; flex-direction:column; gap:12px; min-width:0; }
-.pd-tab-grid { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); gap:12px; align-items:start; }
+.pd-main-grid { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); gap:12px; align-items:start; min-width:0; }
 .pd-card { display:flex; flex-direction:column; gap:10px; min-width:0; padding:13px 14px; border:1px solid var(--dsw-alias-border-l1); border-radius:10px; background:var(--dsw-alias-bg-layer-1); }
 .pd-card-head { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
 .pd-card-title { margin:0; font-size:14px; font-weight:600; }
@@ -78,7 +63,6 @@ window.__ModuleLoader__.load({
 .pd-card-sub { margin:0; font-size:11px; color:var(--dsw-alias-label-secondary); }
 .pd-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; min-width:0; }
 .pd-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; min-width:0; }
-.pd-grid-server { display:grid; grid-template-columns:minmax(0,2fr) minmax(90px,.7fr) minmax(0,1.2fr); gap:12px; min-width:0; }
 .pd-field { display:flex; flex-direction:column; gap:5px; min-width:0; }
 .pd-label { font-size:12px; font-weight:500; color:var(--dsw-alias-label-secondary); }
 .pd-hint { font-size:11px; line-height:1.45; color:var(--dsw-alias-label-secondary); opacity:.85; }
@@ -89,15 +73,10 @@ window.__ModuleLoader__.load({
 .pd-input:disabled { opacity:.6; cursor:not-allowed; }
 .pd-input::placeholder { color:var(--dsw-alias-label-secondary); opacity:.6; }
 .pd-input[aria-invalid="true"] { border-color:var(--dsw-alias-state-error-primary); box-shadow:0 0 0 1px var(--dsw-alias-state-error-primary); }
-textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12px; line-height:1.5; }
 .pd-select { max-width:640px; }
 .pd-grow { flex:1 1 auto; min-width:0; width:auto; }
 .pd-mono { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
-.pd-span-2 { grid-column:1 / -1; }
 .pd-path { overflow-wrap:anywhere; }
-.pd-check { display:inline-flex; align-items:center; gap:8px; font-size:12px; color:var(--dsw-alias-label-secondary); cursor:pointer; }
-.pd-check input { width:14px; height:14px; margin:0; accent-color:var(--dsw-alias-brand-primary); }
-.pd-check:has(input:disabled) { opacity:.6; cursor:not-allowed; }
 .pd-btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; height:30px; padding:0 12px; border:1px solid var(--dsw-alias-border-l1); border-radius:7px; background:var(--dsw-alias-bg-layer-2); color:var(--dsw-alias-label-primary); font:inherit; font-size:12px; cursor:pointer; transition:border-color .15s ease, opacity .15s ease; white-space:nowrap; }
 .pd-btn:hover:not(:disabled) { border-color:var(--dsw-alias-border-l2); }
 .pd-btn:disabled { opacity:.5; cursor:not-allowed; }
@@ -106,7 +85,7 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
 .pd-btn-primary:hover:not(:disabled) { border-color:var(--dsw-alias-brand-primary); opacity:.88; }
 .pd-btn-danger { border-color:var(--dsw-alias-state-error-primary); color:var(--dsw-alias-state-error-primary); }
 .pd-btn-danger:hover:not(:disabled) { border-color:var(--dsw-alias-state-error-primary); opacity:.85; }
-.pd-btn:focus-visible, .pd-tab:focus-visible, .pd-statusitem:focus-visible, .pd-input:focus-visible, .pd-side-btn:focus-visible, .pd-task-badge:focus-visible, .pd-side-ws:focus-visible { outline:2px solid var(--dsw-alias-brand-primary); outline-offset:2px; }
+.pd-btn:focus-visible, .pd-statusitem:focus-visible, .pd-input:focus-visible, .pd-side-btn:focus-visible, .pd-task-badge:focus-visible, .pd-side-ws:focus-visible { outline:2px solid var(--dsw-alias-brand-primary); outline-offset:2px; }
 .pd-badge { display:inline-flex; align-items:center; padding:2px 8px; border:1px solid var(--dsw-alias-border-l1); border-radius:999px; font-size:11px; color:var(--dsw-alias-label-secondary); white-space:nowrap; }
 .pd-badge-ok { color:var(--dsw-alias-state-success-primary); border-color:var(--dsw-alias-state-success-primary); }
 .pd-badge-warn { color:var(--dsw-alias-state-warn-primary); border-color:var(--dsw-alias-state-warn-primary); }
@@ -118,12 +97,6 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
 .pd-note { margin:0; font-size:11px; color:var(--dsw-alias-label-secondary); }
 .pd-cred-compact { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:8px 10px; border:1px solid var(--dsw-alias-border-l1); border-radius:8px; background:var(--dsw-alias-bg-base); }
 .pd-cred-line { flex:1 1 180px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; }
-.pd-advanced { border:1px solid var(--dsw-alias-border-l1); border-radius:8px; background:var(--dsw-alias-bg-base); }
-.pd-advanced > summary { display:flex; align-items:center; gap:8px; padding:8px 10px; cursor:pointer; list-style:none; font-size:12px; color:var(--dsw-alias-label-secondary); }
-.pd-advanced > summary::-webkit-details-marker { display:none; }
-.pd-advanced > summary::before { content:'▸'; color:var(--dsw-alias-label-secondary); }
-.pd-advanced[open] > summary::before { content:'▾'; }
-.pd-advanced-body { display:flex; flex-direction:column; gap:10px; padding:10px; border-top:1px solid var(--dsw-alias-border-l1); }
 .pd-model-card { gap:9px; }
 .pd-model-row { display:flex; align-items:flex-end; gap:10px; flex-wrap:wrap; }
 .pd-model-row .pd-field { flex:1 1 180px; min-width:0; }
@@ -131,8 +104,6 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
 .pd-model-row .pd-btn { flex:none; }
 .pd-model-note { margin:0; font-size:11px; color:var(--dsw-alias-label-secondary); }
 .pd-model-warn { color:var(--dsw-alias-state-warn-primary); }
-.pd-log-card { gap:8px; }
-.pd-log { margin:0; max-height:260px; overflow:auto; padding:9px 11px; border:1px solid var(--dsw-alias-border-l1); border-radius:8px; background:var(--dsw-alias-bg-base); color:var(--dsw-alias-label-primary); font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:11px; line-height:1.55; white-space:pre-wrap; overflow-wrap:anywhere; }
 .pd-empty { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:26px 16px; border:1px dashed var(--dsw-alias-border-l1); border-radius:10px; color:var(--dsw-alias-label-secondary); font-size:12px; text-align:center; }
 .pd-spinner { width:14px; height:14px; flex:none; border-radius:50%; border:2px solid var(--dsw-alias-border-l2); border-top-color:var(--dsw-alias-brand-primary); animation:pd-spin .8s linear infinite; }
 @keyframes pd-spin { to { transform:rotate(360deg); } }
@@ -178,9 +149,9 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
 .pd-side-target { display:flex; flex-direction:column; gap:2px; padding:8px 9px; border:1px solid var(--dsw-alias-border-l1); border-radius:7px; background:var(--dsw-alias-bg-layer-1); }
 .pd-side-log { margin:0; max-height:240px; overflow:auto; padding:8px 9px; border:1px solid var(--dsw-alias-border-l1); border-radius:7px; background:var(--dsw-alias-bg-base); color:var(--dsw-alias-label-primary); font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:11px; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; }
 .pd-side-foot { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:8px; padding:8px 12px; border-top:1px solid var(--dsw-alias-border-l1); background:var(--dsw-alias-bg-layer-1); }
-@media (max-width:880px) { .pd-tab-grid { grid-template-columns:1fr; } }
+@media (max-width:880px) { .pd-main-grid { grid-template-columns:1fr; } }
 @media (max-width:720px) { .pd-side-btn-label, .pd-task-text { display:none; } .pd-side-btn { width:26px; padding:0; } .pd-statusitem { flex:1 1 140px; } }
-@media (max-width:640px) { .pd-grid, .pd-grid-server { grid-template-columns:1fr; } .pd-toolbar { justify-content:flex-start; } .pd-toolbar .pd-select { max-width:none; flex:1 1 100%; } .pd-savebar-actions { width:100%; justify-content:flex-end; } .pd-model-row .pd-btn { width:100%; } }
+@media (max-width:640px) { .pd-grid { grid-template-columns:1fr; } .pd-toolbar { justify-content:flex-start; } .pd-toolbar .pd-select { max-width:none; flex:1 1 100%; } .pd-savebar-actions { width:100%; justify-content:flex-end; } .pd-model-row .pd-btn { width:100%; } }
 @media (prefers-reduced-motion:reduce) { .pd-task-running .pd-task-dot, .pd-spinner { animation:none; } }
 `
 
@@ -225,7 +196,7 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
       } catch {
         throw new Error(text || `HTTP ${response.status}`)
       }
-      if (!data || typeof data !== 'object') throw new Error('服务器响应格式无效')
+      if (!data || typeof data !== 'object') throw new Error('接口响应格式无效')
       if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`)
       if (data.ok === false && !Array.isArray(data.steps) && !Array.isArray(data.results)) {
         throw new Error(data.error || '请求失败')
@@ -263,42 +234,6 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
         if (invalid) errors.branch = '分支名称无效'
       }
 
-      const host = String(value.deployHost || '').trim()
-      if (host) {
-        const bracketed = /^\[[0-9A-Fa-f:.]+\]$/.test(host)
-        if (!bracketed && !/^[A-Za-z0-9._-]+$/.test(host)) {
-          errors.deployHost = '服务器地址格式无效（IPv6 请用 [地址]）'
-        }
-      }
-
-      const user = String(value.deployUser || '').trim()
-      if (user && !/^[A-Za-z0-9._-]+$/.test(user)) {
-        errors.deployUser = '用户名只能包含字母、数字、点、下划线、短横线'
-      }
-
-      const rawPort = value.deployPort
-      if (rawPort !== '' && rawPort !== null && rawPort !== undefined) {
-        const port = Number(rawPort)
-        if (!Number.isInteger(port) || port < 1 || port > 65535) {
-          errors.deployPort = '端口必须是 1-65535 的整数'
-        }
-      }
-
-      const dir = String(value.deployDir || '').trim()
-      if (dir) {
-        if (dir.charAt(0) !== '/') {
-          errors.deployDir = '必须是绝对路径'
-        } else if (dir.split('/').indexOf('..') >= 0) {
-          errors.deployDir = '不能包含 ..'
-        } else {
-          const normalized = dir.replace(/\/+/g, '/').replace(/\/$/, '')
-          if (!normalized || normalized === '.') errors.deployDir = '不能部署到根目录'
-        }
-      }
-
-      const identity = String(value.identityFile || '').trim()
-      if (identity && /[\u0000-\u001f]/.test(identity)) errors.identityFile = '路径包含不可见字符'
-
       return { errors, count: Object.keys(errors).length }
     }
 
@@ -320,27 +255,6 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
         value: value === undefined || value === null ? '' : String(value),
         onChange: (event) => onChange(event.target.value),
       })
-    }
-
-    function TextArea({ value, onChange, className = '', ...rest }) {
-      return h('textarea', {
-        ...rest,
-        className: 'pd-input ' + className.trim(),
-        value: value === undefined || value === null ? '' : String(value),
-        onChange: (event) => onChange(event.target.value),
-      })
-    }
-
-    function Checkbox({ checked, onChange, disabled = false, children }) {
-      return h('label', { className: 'pd-check' },
-        h('input', {
-          type: 'checkbox',
-          checked: Boolean(checked),
-          disabled,
-          onChange: (event) => onChange(event.target.checked),
-        }),
-        h('span', null, children),
-      )
     }
 
     function Badge({ kind, children }) {
@@ -370,42 +284,6 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
         },
           h('span', { className: 'pd-statuslabel' }, item.label),
           h('span', { className: 'pd-statusvalue' }, item.value),
-        )),
-      )
-    }
-
-    function SettingsTabs(props) {
-      const tabs = props.tabs
-      const onKeyDown = (event) => {
-        const keys = tabs.map((tab) => tab.id)
-        const index = keys.indexOf(props.active)
-        let next = -1
-        if (event.key === 'ArrowRight') next = (index + 1) % keys.length
-        else if (event.key === 'ArrowLeft') next = (index - 1 + keys.length) % keys.length
-        else if (event.key === 'Home') next = 0
-        else if (event.key === 'End') next = keys.length - 1
-        if (next < 0) return
-        event.preventDefault()
-        props.onChange(keys[next])
-        const target = event.currentTarget.querySelector('[data-tab-id="' + keys[next] + '"]')
-        if (target && typeof target.focus === 'function') target.focus()
-      }
-      return h('div', { className: 'pd-tabs', role: 'tablist', 'aria-label': '设置分类', onKeyDown },
-        tabs.map((tab) => h('button', {
-          key: tab.id,
-          type: 'button',
-          role: 'tab',
-          id: 'pd-tab-' + tab.id,
-          'data-tab-id': tab.id,
-          'aria-selected': props.active === tab.id ? 'true' : 'false',
-          'aria-controls': 'pd-panel-' + tab.id,
-          tabIndex: props.active === tab.id ? 0 : -1,
-          className: 'pd-tab' + (props.active === tab.id ? ' pd-tab-active' : ''),
-          onClick: () => props.onChange(tab.id),
-        },
-          tab.icon ? h(tab.icon) : null,
-          h('span', null, tab.label),
-          tab.dot ? h('span', { className: 'pd-tab-dot', title: tab.dotTitle || '' }) : null,
         )),
       )
     }
@@ -634,154 +512,6 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
       )
     }
 
-    function DeployCard(props) {
-      const draft = props.draft
-      const disabled = props.disabled
-      return h('div', { className: 'pd-card' },
-        h('div', { className: 'pd-card-head' },
-          h('div', { className: 'pd-card-heading' },
-            h('div', { className: 'pd-card-titlewrap' },
-              h('h3', { className: 'pd-card-title' }, '服务器部署'),
-              h('p', { className: 'pd-card-sub' }, 'SSH + tar 流式上传；服务器无需安装 rsync'),
-            ),
-          ),
-          h('button', {
-            type: 'button',
-            className: 'pd-btn pd-btn-small',
-            disabled: !props.canOperate,
-            onClick: () => props.onTest(),
-          }, props.busy === 'test' ? '测试中…' : '测试部署连接'),
-        ),
-        h('div', { className: 'pd-grid-server' },
-          h(Field, { label: '服务器地址', error: props.errors.deployHost },
-            h(TextInput, {
-              value: draft.deployHost,
-              disabled,
-              placeholder: '192.168.1.10 或 example.com',
-              'aria-invalid': props.errors.deployHost ? 'true' : undefined,
-              onBlur: () => props.onBlur('deployHost'),
-              onChange: (value) => props.onUpdate('deployHost', value),
-            }),
-          ),
-          h(Field, { label: '端口', error: props.errors.deployPort },
-            h(TextInput, {
-              type: 'number',
-              min: 1,
-              max: 65535,
-              value: draft.deployPort,
-              disabled,
-              'aria-invalid': props.errors.deployPort ? 'true' : undefined,
-              onBlur: () => props.onBlur('deployPort'),
-              onChange: (value) => props.onUpdate('deployPort', value),
-            }),
-          ),
-          h(Field, { label: '用户名', error: props.errors.deployUser },
-            h(TextInput, {
-              value: draft.deployUser,
-              disabled,
-              placeholder: 'root',
-              'aria-invalid': props.errors.deployUser ? 'true' : undefined,
-              onBlur: () => props.onBlur('deployUser'),
-              onChange: (value) => props.onUpdate('deployUser', value),
-            }),
-          ),
-        ),
-        h(Field, { label: '远程部署目录', hint: '必须是绝对路径；部署前会自动创建', error: props.errors.deployDir },
-          h(TextInput, {
-            value: draft.deployDir,
-            disabled,
-            className: 'pd-mono',
-            placeholder: '/var/www/myapp',
-            'aria-invalid': props.errors.deployDir ? 'true' : undefined,
-            onBlur: () => props.onBlur('deployDir'),
-            onChange: (value) => props.onUpdate('deployDir', value),
-          }),
-        ),
-        h(Field, { label: 'SSH 私钥', hint: '可填写路径，或上传私钥文件；上传后自动填入路径，保存后生效', error: props.errors.identityFile },
-          h('div', { className: 'pd-row' },
-            h(TextInput, {
-              value: draft.identityFile,
-              disabled,
-              className: 'pd-grow pd-mono',
-              placeholder: '~/.ssh/id_ed25519',
-              autoComplete: 'off',
-              'aria-invalid': props.errors.identityFile ? 'true' : undefined,
-              onBlur: () => props.onBlur('identityFile'),
-              onChange: (value) => props.onUpdate('identityFile', value),
-            }),
-            h('button', {
-              type: 'button',
-              className: 'pd-btn pd-btn-small',
-              disabled: disabled || props.uploadingKey,
-              title: '上传 OpenSSH/PEM 私钥到 DSH',
-              onClick: () => props.onPickKey(),
-            }, props.uploadingKey ? '上传中…' : '上传私钥'),
-            h('input', {
-              ref: props.keyFileRef,
-              type: 'file',
-              accept: '.pem,.key,id_ed25519,id_rsa,id_ecdsa',
-              style: { display: 'none' },
-              onChange: (event) => {
-                const file = event.target.files && event.target.files[0]
-                if (file) props.onUploadKey(file)
-              },
-            }),
-          ),
-        ),
-        h('details', { className: 'pd-advanced' },
-          h('summary', null,
-            h('span', null, '高级部署选项'),
-            h('span', { className: 'pd-note' }, 'SSH 密码 / 排除文件 / 构建命令 / 后续命令'),
-          ),
-          h('div', { className: 'pd-advanced-body' },
-            h(Field, { label: 'SSH 密码', hint: '不推荐；需要本机安装 sshpass' },
-              h(TextInput, {
-                type: 'password',
-                autoComplete: 'new-password',
-                value: draft.sshPassword,
-                disabled,
-                placeholder: draft.hasPassword ? '已保存密码（留空保持不变）' : '留空则使用密钥 / SSH Agent',
-                onChange: (value) => props.onPasswordChange(value),
-              }),
-            ),
-            h(Checkbox, {
-              checked: draft.clearPassword === true,
-              disabled,
-              onChange: props.onToggleClearPassword,
-            }, '清除已保存的 SSH 密码'),
-            h(Field, { label: '排除文件', hint: '每行一个 tar --exclude 模式，例如 .git、node_modules、.env' },
-              h(TextArea, {
-                value: (Array.isArray(draft.exclude) ? draft.exclude : []).join('\n'),
-                disabled,
-                rows: 3,
-                spellCheck: false,
-                onChange: (value) => props.onUpdate('exclude', value.split(/\r?\n/)),
-              }),
-            ),
-            h('div', { className: 'pd-grid' },
-              h(Field, { label: '构建命令', hint: '可选；部署前在工作区本地执行，失败会中止' },
-                h(TextInput, {
-                  value: draft.buildCommand,
-                  disabled,
-                  placeholder: '例如 npm run build',
-                  onChange: (value) => props.onUpdate('buildCommand', value),
-                }),
-              ),
-              h(Field, { label: '远程后续命令', hint: '可选；上传完成后在远程目录执行' },
-                h(TextInput, {
-                  value: draft.postCommand,
-                  disabled,
-                  placeholder: '例如 docker compose up -d',
-                  onChange: (value) => props.onUpdate('postCommand', value),
-                }),
-              ),
-              h('p', { className: 'pd-note pd-span-2' }, '部署采用 tar 覆盖上传，不会删除远端已有但本地已删除的文件。'),
-            ),
-          ),
-        ),
-      )
-    }
-
     function GlobalModelCard(props) {
       const catalog = props.catalog || []
       const value = props.value
@@ -855,24 +585,6 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
       )
     }
 
-    function OperationLog(props) {
-      if (!props.log && !props.busy) return null
-      return h('div', { className: 'pd-card pd-log-card' },
-        h('div', { className: 'pd-card-head' },
-          h('h3', { className: 'pd-card-title' }, '操作日志'),
-          h('div', { className: 'pd-row' },
-            props.busy ? h('span', { className: 'pd-note' }, props.label || '执行中…') : null,
-            props.log ? h('button', {
-              type: 'button',
-              className: 'pd-btn pd-btn-small',
-              onClick: () => props.onClear(),
-            }, '清空') : null,
-          ),
-        ),
-        h('pre', { className: 'pd-log', role: 'log', 'aria-live': 'polite', ref: props.logRef }, props.log || '正在执行…'),
-      )
-    }
-
     function SaveBar(props) {
       return h('div', { className: 'pd-savebar' },
         h('div', { className: 'pd-savebar-state' },
@@ -902,7 +614,7 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
       )
     }
 
-    function PushDeploySection(props) {
+    function PushSettingsSection(props) {
       const embedded = Boolean(props && props.embedded)
       const [loading, setLoading] = useState(true)
       const [workspaces, setWorkspaces] = useState([])
@@ -915,7 +627,6 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
       const [busy, setBusy] = useState(null)
       const [error, setError] = useState('')
       const [notice, setNotice] = useState(null)
-      const [log, setLog] = useState('')
       const [branchInfo, setBranchInfo] = useState({ branches: [], current: '', loading: false, error: '' })
       const [commitAi, setCommitAi] = useState({ loading: false, error: '', model: '' })
       const [gitCred, setGitCred] = useState({ loading: false, error: '', data: null, busy: '' })
@@ -924,8 +635,6 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
       const [credEditing, setCredEditing] = useState(false)
       const [credConfirmClear, setCredConfirmClear] = useState(false)
       const [credNotice, setCredNotice] = useState(null)
-      const [uploadingKey, setUploadingKey] = useState(false)
-      const [activeTab, setActiveTab] = useState('git')
       const [globalModel, setGlobalModel] = useState({ provider: '', model: '', reasoningEffort: '' })
       const [savedGlobalModel, setSavedGlobalModel] = useState({ provider: '', model: '', reasoningEffort: '' })
       const [modelCatalog, setModelCatalog] = useState([])
@@ -938,9 +647,6 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
       const commitRequestRef = useRef(0)
       const draftRef = useRef(null)
       const rootRef = useRef(null)
-      const logRef = useRef(null)
-      const keyFileRef = useRef(null)
-      const keyUploadRequestRef = useRef(0)
       const clearTimerRef = useRef(0)
 
       const applyDraft = useCallback((next) => {
@@ -955,9 +661,9 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
         try {
           const data = await request('POST', '/save', {
             workspaceId: selectedId,
-            config: { ...current, clearPassword: current.clearPassword === true },
+            config: { ...current },
           })
-          const next = { ...data.config, clearPassword: false }
+          const next = { ...data.config }
           applyDraft(next)
           setSavedDraft(next)
           setWorkspaces((previous) => previous.map((item) => (
@@ -1069,19 +775,16 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
           const id = selectable.some((item) => item.id === remembered) ? remembered : (selectable[0] ? selectable[0].id : '')
           setSelectedId(id)
           const workspace = list.find((item) => item.id === id)
-          const next = workspace ? { ...workspace.config, clearPassword: false } : null
+          const next = workspace ? { ...workspace.config } : null
           applyDraft(next)
           setSavedDraft(next)
           setTouched({})
           setShowAllErrors(false)
           commitRequestRef.current += 1
-          keyUploadRequestRef.current += 1
-          setUploadingKey(false)
           setCommitAi({ loading: false, error: '', model: '' })
           setCredEditing(false)
           setCredConfirmClear(false)
           setCredNotice(null)
-          setLog('')
           setDirty(false)
           setNotice(null)
           if (id) saveSelectedId(id)
@@ -1100,11 +803,6 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
         void load()
       }, [load, loadGlobalModel])
 
-      useEffect(() => {
-        const element = logRef.current
-        if (element) element.scrollTop = element.scrollHeight
-      }, [log])
-
       useEffect(() => () => {
         if (typeof window !== 'undefined') window.clearTimeout(clearTimerRef.current)
       }, [])
@@ -1122,41 +820,6 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
       const markTouched = useCallback((key) => {
         setTouched((previous) => (previous[key] ? previous : { ...previous, [key]: true }))
       }, [])
-
-      const uploadPrivateKey = useCallback(async (file) => {
-        if (!file || !selectedId) return
-        if (file.size > 64 * 1024) {
-          setError('私钥文件不能超过 64 KiB。')
-          return
-        }
-        const token = keyUploadRequestRef.current + 1
-        keyUploadRequestRef.current = token
-        setUploadingKey(true)
-        setError('')
-        setNotice(null)
-        try {
-          const content = await file.text()
-          const data = await request('POST', '/upload-key', {
-            workspaceId: selectedId,
-            filename: file.name,
-            content,
-          })
-          if (keyUploadRequestRef.current !== token) return
-          update('identityFile', data.path)
-          const fingerprint = data.fingerprint ? '（' + data.fingerprint + '）' : ''
-          setNotice({
-            kind: 'ok',
-            text: '私钥已上传' + fingerprint + '，路径已填入；保存设置后生效。',
-          })
-        } catch (caught) {
-          if (keyUploadRequestRef.current === token) setError(caught.message)
-        } finally {
-          if (keyUploadRequestRef.current === token) {
-            setUploadingKey(false)
-            if (keyFileRef.current) keyFileRef.current.value = ''
-          }
-        }
-      }, [selectedId, update])
 
       const generateCommitMessage = useCallback(async (workspaceId) => {
         if (!workspaceId) return
@@ -1237,30 +900,6 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
         void gitCredAction('/git-credentials/clear')
       }, [gitCredAction])
 
-      const updatePassword = useCallback((value) => {
-        const current = draftRef.current
-        if (!current) return
-        const next = { ...current, sshPassword: value, clearPassword: false }
-        draftRef.current = next
-        setDraft(next)
-        setDirty(true)
-        setNotice(null)
-      }, [])
-
-      const toggleClearPassword = useCallback((checked) => {
-        const current = draftRef.current
-        if (!current) return
-        const next = {
-          ...current,
-          clearPassword: checked,
-          ...(checked ? { sshPassword: '' } : {}),
-        }
-        draftRef.current = next
-        setDraft(next)
-        setDirty(true)
-        setNotice(null)
-      }, [])
-
       const selectWorkspace = useCallback(async (id) => {
         if (!id || id === selectedId) return
         let autoSaved = false
@@ -1277,19 +916,16 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
         }
         const workspace = workspaces.find((item) => item.id === id)
         setSelectedId(id)
-        const next = workspace ? { ...workspace.config, clearPassword: false } : null
+        const next = workspace ? { ...workspace.config } : null
         applyDraft(next)
         setSavedDraft(next)
         setTouched({})
         setShowAllErrors(false)
         commitRequestRef.current += 1
-        keyUploadRequestRef.current += 1
-        setUploadingKey(false)
         setCommitAi({ loading: false, error: '', model: '' })
         setCredEditing(false)
         setCredConfirmClear(false)
         setCredNotice(null)
-        setLog('')
         setDirty(false)
         setError('')
         setNotice(autoSaved ? { kind: 'ok', text: '已保存当前工作区的修改。' } : null)
@@ -1317,8 +953,7 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
 
       const onRestore = useCallback(() => {
         if (!savedDraft) return
-        const next = { ...savedDraft, clearPassword: false }
-        applyDraft(next)
+        applyDraft({ ...savedDraft })
         setTouched({})
         setShowAllErrors(false)
         setDirty(false)
@@ -1330,9 +965,6 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
         if (!draftRef.current) return
         const result = validateDraft(draftRef.current)
         if (result.count > 0) {
-          const errorKeys = Object.keys(result.errors)
-          const deployKeys = ['deployHost', 'deployPort', 'deployUser', 'deployDir', 'identityFile']
-          if (errorKeys.some((key) => deployKeys.indexOf(key) >= 0)) setActiveTab('deploy')
           setShowAllErrors(true)
           setNotice({ kind: 'error', text: '请先修正 ' + result.count + ' 处配置后再保存。' })
           if (typeof window !== 'undefined') {
@@ -1357,48 +989,6 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
         }
       }, [saveDraft])
 
-      const runAction = useCallback(async (action) => {
-        if (!selectedId) return
-        const current = draftRef.current
-        const label = ACTION_LABELS[action] || '操作'
-        if (action === 'test') {
-          const result = validateDraft(current)
-          const deployKeys = ['deployHost', 'deployPort', 'deployUser', 'deployDir', 'identityFile']
-          const deployErrorCount = Object.keys(result.errors).filter((key) => deployKeys.indexOf(key) >= 0).length
-          if (deployErrorCount > 0) {
-            setActiveTab('deploy')
-            setShowAllErrors(true)
-            setNotice({ kind: 'error', text: '请先修正 ' + deployErrorCount + ' 处部署配置后再测试连接。' })
-            return
-          }
-          if (!String(current && current.deployHost ? current.deployHost : '').trim()) {
-            setShowAllErrors(true)
-            setTouched((previous) => ({ ...previous, deployHost: true }))
-            setNotice({ kind: 'error', text: '请先填写服务器地址。' })
-            return
-          }
-        }
-        setBusy(action)
-        setError('')
-        setNotice(null)
-        setLog('正在' + label + '…\n')
-        try {
-          await saveDraft({ quiet: true })
-          const data = await request('POST', '/run', { workspaceId: selectedId, action })
-          setLog(typeof data.log === 'string' && data.log ? data.log : '(无输出)')
-          if (data.ok) {
-            setNotice({ kind: 'ok', text: label + '完成，所有步骤成功。' })
-          } else {
-            setNotice({ kind: 'warn', text: label + '完成，但存在失败步骤，请查看下方日志。' })
-          }
-        } catch (caught) {
-          setError(caught.message)
-          setLog((previous) => (previous || '') + '\n[请求失败] ' + caught.message)
-        } finally {
-          setBusy(null)
-        }
-      }, [selectedId, saveDraft])
-
       useEffect(() => {
         if (typeof window === 'undefined') return undefined
         const onKeyDown = (event) => {
@@ -1414,8 +1004,6 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
       const selectableWorkspaces = workspaces.filter((item) => item.git !== false)
       const selectedWorkspace = workspaces.find((item) => item.id === selectedId) || null
       const disabled = busy !== null || loading
-      const canOperate = Boolean(selectedId && draft) && !disabled
-      const busyLabel = busy ? (BUSY_LABELS[busy] || '处理中…') : ''
       const validation = validateDraft(draft)
       const fieldErrors = {}
       if (draft) {
@@ -1436,7 +1024,6 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
           value: draft.remote ? draft.remote + ' / ' + (draft.branch || branchInfo.current || '当前分支') : '未配置',
           ok: Boolean(draft.remote),
           title: draft.remote ? draft.remote + ' / ' + (draft.branch || branchInfo.current || '当前分支') : '尚未配置远程仓库',
-          onClick: () => setActiveTab('git'),
         },
         {
           key: 'cred',
@@ -1444,25 +1031,8 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
           value: credBusy ? '读取中…' : (credConfigured ? '已配置' : '未配置'),
           ok: credConfigured,
           title: credConfigured ? 'HTTPS 推送凭据已保存' : '尚未保存 HTTPS 推送凭据',
-          onClick: () => setActiveTab('git'),
-        },
-        {
-          key: 'deploy',
-          label: '服务器部署',
-          value: draft.deployHost
-            ? (draft.deployUser || 'root') + '@' + draft.deployHost + (draft.deployDir ? ':' + draft.deployDir : '')
-            : '未配置',
-          ok: Boolean(draft.deployHost && draft.deployDir),
-          title: draft.deployHost
-            ? (draft.deployUser || 'root') + '@' + draft.deployHost + (draft.deployDir ? ':' + draft.deployDir : '')
-            : '尚未配置部署服务器',
-          onClick: () => setActiveTab('deploy'),
         },
       ] : []
-      const tabs = [
-        { id: 'git', label: 'Git 推送', icon: PushIcon, dot: credConfigured, dotTitle: 'HTTPS 凭据已配置' },
-        { id: 'deploy', label: '服务器部署', icon: DeployIcon, dot: Boolean(draft && draft.deployHost && draft.deployDir), dotTitle: '部署目标已配置' },
-      ]
       const picker = h('div', { className: 'pd-toolbar' },
         h('select', {
           className: 'pd-input pd-select',
@@ -1487,10 +1057,10 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
       return h('div', { ref: rootRef, className: 'pd-root' + (embedded ? ' pd-root-embedded' : '') },
         embedded ? null : h('div', { className: 'pd-head' },
           h('div', { className: 'pd-title-row' },
-            h('h2', { className: 'pd-title' }, '推送与部署'),
+            h('h2', { className: 'pd-title' }, 'Git 推送'),
             selectedWorkspace ? h('span', { className: 'pd-head-ws', title: selectedWorkspace.path }, selectedWorkspace.title) : null,
           ),
-          h('p', { className: 'pd-sub' }, '每个工作区单独保存配置：Git 推送 + SSH 部署到指定服务器目录。'),
+          h('p', { className: 'pd-sub' }, '每个工作区单独保存配置：远程仓库、分支与 HTTPS 凭据。'),
         ),
         error ? h('div', { className: 'pd-alert pd-alert-error', role: 'alert' }, error) : null,
         notice ? h('div', {
@@ -1525,77 +1095,46 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
                 )
               : draft ? h(React.Fragment, null,
                   h(StatusLine, { items: statusItems }),
-                  h(SettingsTabs, { tabs, active: activeTab, onChange: setActiveTab }),
-                  activeTab === 'git'
-                    ? h('div', { className: 'pd-tabpanel', role: 'tabpanel', id: 'pd-panel-git', 'aria-labelledby': 'pd-tab-git' },
-                        h('div', { className: 'pd-tab-grid' },
-                          h(GitPushCard, {
-                            draft,
-                            disabled,
-                            branchInfo,
-                            commitAi,
-                            legacyMessage,
-                            workspaceId: selectedId,
-                            errors: fieldErrors,
-                            onUpdate: update,
-                            onBlur: markTouched,
-                            onRefreshBranches: () => loadBranches(selectedId),
-                            onGenerateMessage: () => generateCommitMessage(selectedId),
-                            onClearMessage: () => update('commitMessage', ''),
-                          }),
-                          h(CredentialsCard, {
-                            data: gitCred.data,
-                            loading: gitCred.loading,
-                            busy: gitCred.busy,
-                            error: gitCred.error,
-                            notice: credNotice,
-                            username: credUsername,
-                            token: credToken,
-                            editing: credEditing,
-                            disabled,
-                            confirmClear: credConfirmClear,
-                            onUsername: setCredUsername,
-                            onToken: setCredToken,
-                            onSave: () => gitCredAction('/git-credentials/save', { username: credUsername.trim(), token: credToken }),
-                            onSaveAll: () => gitCredAction('/git-credentials/save', { username: credUsername.trim(), token: credToken, all: true }),
-                            onTest: () => gitCredAction('/git-credentials/test'),
-                            onEdit: () => setCredEditing(true),
-                            onCancel: () => {
-                              setCredEditing(false)
-                              setCredToken('')
-                            },
-                            onRequestClear: requestClearCredential,
-                            onClear: clearGitCredential,
-                          }),
-                        ),
-                      )
-                    : h('div', { className: 'pd-tabpanel', role: 'tabpanel', id: 'pd-panel-deploy', 'aria-labelledby': 'pd-tab-deploy' },
-                        h(DeployCard, {
-                          draft,
-                          disabled,
-                          busy,
-                          canOperate,
-                          errors: fieldErrors,
-                          uploadingKey,
-                          keyFileRef,
-                          onUpdate: update,
-                          onBlur: markTouched,
-                          onPickKey: () => {
-                            if (keyFileRef.current) keyFileRef.current.click()
-                          },
-                          onUploadKey: (file) => { void uploadPrivateKey(file) },
-                          onPasswordChange: updatePassword,
-                          onToggleClearPassword: toggleClearPassword,
-                          onTest: () => { void runAction('test') },
-                        }),
-                      ),
-                  h(OperationLog, {
-                    log,
-                    busy: busy && busy !== 'save' ? busy : null,
-                    label: busyLabel,
-                    logRef,
-                    onClear: () => setLog(''),
-                  }),
+                  h('div', { className: 'pd-main-grid' },
+                    h(GitPushCard, {
+                      draft,
+                      disabled,
+                      branchInfo,
+                      commitAi,
+                      legacyMessage,
+                      workspaceId: selectedId,
+                      errors: fieldErrors,
+                      onUpdate: update,
+                      onBlur: markTouched,
+                      onRefreshBranches: () => loadBranches(selectedId),
+                      onGenerateMessage: () => generateCommitMessage(selectedId),
+                      onClearMessage: () => update('commitMessage', ''),
+                    }),
+                    h(CredentialsCard, {
+                      data: gitCred.data,
+                      loading: gitCred.loading,
+                      busy: gitCred.busy,
+                      error: gitCred.error,
+                      notice: credNotice,
+                      username: credUsername,
+                      token: credToken,
+                      editing: credEditing,
+                      disabled,
+                      confirmClear: credConfirmClear,
+                      onUsername: setCredUsername,
+                      onToken: setCredToken,
+                      onSave: () => gitCredAction('/git-credentials/save', { username: credUsername.trim(), token: credToken }),
+                      onSaveAll: () => gitCredAction('/git-credentials/save', { username: credUsername.trim(), token: credToken, all: true }),
+                      onTest: () => gitCredAction('/git-credentials/test'),
+                      onEdit: () => setCredEditing(true),
+                      onCancel: () => {
+                        setCredEditing(false)
+                        setCredToken('')
+                      },
+                      onRequestClear: requestClearCredential,
+                      onClear: clearGitCredential,
+                    }),
+                  ),
                   h(SaveBar, {
                     dirty,
                     busy,
@@ -1658,49 +1197,16 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
       )
     }
 
-    function DeployIcon() {
-      return h('svg', {
-        width: 15, height: 15, viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': 'true',
-      },
-        h('rect', {
-          x: 2.4, y: 3, width: 11.2, height: 4, rx: 1,
-          stroke: 'currentColor', strokeWidth: 1.3,
-        }),
-        h('rect', {
-          x: 2.4, y: 9, width: 11.2, height: 4, rx: 1,
-          stroke: 'currentColor', strokeWidth: 1.3,
-        }),
-        h('path', {
-          d: 'M5 5h.01M5 11h.01M10.5 5h1.5M10.5 11h1.5',
-          stroke: 'currentColor', strokeWidth: 1.3, strokeLinecap: 'round',
-        }),
-      )
-    }
-
     function canRunAction(action, item) {
       const config = item?.config || {}
       if (action === 'commit') return true
-      if (action === 'deploy') return Boolean(config.deployHost && config.deployDir)
-      if (action === 'both') {
-        return Boolean(config.remote && config.deployHost && config.deployDir)
-      }
       return Boolean(config.remote)
     }
 
     function workspaceTargetText(action, item) {
       const config = item?.config || {}
       if (action === 'commit') return '提交到本地仓库（不推送）'
-      if (action === 'deploy' || action === 'both') {
-        if (!config.deployHost) return '未配置部署服务器'
-        const host = `${config.deployUser || 'root'}@${config.deployHost}`
-        const target = config.deployDir ? `${host}:${config.deployDir}` : host
-        if (action === 'both') {
-          const repo = `${config.remote || 'origin'}${config.branch ? ` / ${config.branch}` : ' / 当前分支'}`
-          return `${repo} → ${target}`
-        }
-        return target
-      }
-      return `${config.remote || 'origin'}${config.branch ? ` / ${config.branch}` : ' / 当前分支'}`
+      return (config.remote || 'origin') + (config.branch ? ' / ' + config.branch : ' / 当前分支')
     }
 
     function activeWorkspaceId(sessionId, items) {
@@ -1822,15 +1328,13 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
         if (activeButNotGit) {
           setQuickActionState({
             phase: 'choose',
-            message: '当前工作区不是 Git 仓库，无法使用提交/推送/部署快捷操作。',
+            message: '当前工作区不是 Git 仓库，无法使用提交/推送快捷操作。',
           })
         } else if (active) {
           setQuickActionState({
             phase: 'choose',
             targetId: active.id,
-            message: nextAction === 'deploy'
-              ? '该工作区还没有配置部署服务器，请先在设置页填写。'
-              : '该工作区还没有可用的远程仓库配置。',
+            message: '该工作区还没有可用的远程仓库配置。',
           })
         } else {
           setQuickActionState({
@@ -2101,7 +1605,6 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
         return h('div', { ref: headerRef, className: 'pd-header-actions' },
           button('commit', CommitIcon, '提交'),
           button('push', PushIcon, '推送'),
-          button('deploy', DeployIcon, '部署'),
           badge,
           panelNode,
         )
@@ -2113,9 +1616,9 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
         const locale = ctx.get('locale')
         const snapshot = locale?.getLocale?.()
         const active = typeof snapshot === 'string' ? snapshot : snapshot?.active
-        if (typeof active === 'string' && active.toLowerCase().startsWith('en')) return 'Push & Deploy'
+        if (typeof active === 'string' && active.toLowerCase().startsWith('en')) return 'Git Push'
       } catch {}
-      return '推送与部署'
+      return 'Git 推送'
     }
 
     function isOwnSubject(subject) {
@@ -2136,7 +1639,7 @@ textarea.pd-input { min-height:64px; resize:vertical; font-family:ui-monospace,S
         const DetailSection = (props) => {
           if (!isOwnSubject(props?.subject)) return null
           return h('section', { className: 'pd-detail-section' },
-            h(PushDeploySection, { embedded: true }),
+            h(PushSettingsSection, { embedded: true }),
           )
         }
         ctx.slots.inject('plugins.detail.section', () => ctx.slots.register({

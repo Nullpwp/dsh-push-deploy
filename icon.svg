@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" fill="none" role="img" aria-label="Push and deploy">
-  <title>Push and deploy</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" fill="none" role="img" aria-label="Git push">
+  <title>Git push</title>
   <defs>
     <linearGradient id="pd-tile" x1="18" y1="3" x2="18" y2="33" gradientUnits="userSpaceOnUse">
       <stop stop-color="#1F2329"/>

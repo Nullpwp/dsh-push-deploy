@@ -2,7 +2,7 @@
   "name": "@local/dsh-push-deploy",
   "version": "1.0.0",
   "private": true,
-  "description": "Push each workspace to a Git remote and deploy it to a server over SSH, with per-workspace settings.",
+  "description": "Push each workspace to a Git remote, with per-workspace settings.",
   "type": "module",
   "exports": {
     ".": "./index.js",
