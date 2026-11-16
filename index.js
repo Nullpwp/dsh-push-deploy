@@ -19,6 +19,10 @@ const DEFAULT_CONFIG = {
   remote: 'origin',
   branch: '',
   commitMessage: '',
+  commitScope: 'all',
+  signOff: false,
+  pushFollowTags: false,
+  pushSetUpstream: false,
 }
 
 const busy = new Set()
@@ -37,6 +41,16 @@ function cleanLine(value, maxLength) {
     .slice(0, maxLength)
 }
 
+function normalizeCommitScope(raw, fallback) {
+  if (raw === 'all' || raw === 'tracked' || raw === 'staged') return raw
+  return fallback === 'tracked' || fallback === 'staged' ? fallback : 'all'
+}
+
+function normalizeBoolean(raw, fallback) {
+  if (typeof raw === 'boolean') return raw
+  return fallback === true
+}
+
 function normalizeConfig(raw, previous = {}) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     throw httpError(400, '配置格式无效')
@@ -46,6 +60,10 @@ function normalizeConfig(raw, previous = {}) {
     remote: cleanLine(raw.remote, 300) || cleanLine(prev.remote, 300) || DEFAULT_CONFIG.remote,
     branch: cleanLine(raw.branch, 200),
     commitMessage: cleanLine(raw.commitMessage, 500),
+    commitScope: normalizeCommitScope(raw.commitScope, prev.commitScope),
+    signOff: normalizeBoolean(raw.signOff, prev.signOff),
+    pushFollowTags: normalizeBoolean(raw.pushFollowTags, prev.pushFollowTags),
+    pushSetUpstream: normalizeBoolean(raw.pushSetUpstream, prev.pushSetUpstream),
   }
 }
 
@@ -67,6 +85,10 @@ function publicConfig(stored) {
     remote: cleanLine(merged.remote, 300) || DEFAULT_CONFIG.remote,
     branch: cleanLine(merged.branch, 200),
     commitMessage: cleanLine(merged.commitMessage, 500),
+    commitScope: normalizeCommitScope(merged.commitScope, DEFAULT_CONFIG.commitScope),
+    signOff: normalizeBoolean(merged.signOff, DEFAULT_CONFIG.signOff),
+    pushFollowTags: normalizeBoolean(merged.pushFollowTags, DEFAULT_CONFIG.pushFollowTags),
+    pushSetUpstream: normalizeBoolean(merged.pushSetUpstream, DEFAULT_CONFIG.pushSetUpstream),
   }
 }
 
@@ -131,6 +153,193 @@ function findWorkspace(ctx, workspaceId) {
   const workspace = ctx.workspaceRegistry.list().find((item) => String(item.id) === wanted)
   if (!workspace) throw httpError(404, '工作区不存在，请刷新页面')
   return workspace
+}
+
+function normalizeRemoteName(value) {
+  const name = cleanLine(value, 120)
+  if (!name || !/^[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(name) || name.includes('..') || name.endsWith('/') || name.endsWith('.')) {
+    throw httpError(400, '远程仓库名称无效')
+  }
+  return name
+}
+
+function normalizeRemoteUrl(value) {
+  const url = String(value || '').trim()
+  if (!url || url.length > 2000 || url.startsWith('-') || /[\s\u0000-\u001f]/.test(url)) {
+    throw httpError(400, '远程仓库链接无效')
+  }
+  return url
+}
+
+async function readGitRemotes(ctx, workspace) {
+  const result = await spawnCollect(ctx, ['git', '-C', workspace.path, 'remote', '-v'], {
+    cwd: workspace.path,
+    env: { ...process.env, GIT_TERMINAL_PROMPT: '0', LC_ALL: 'C' },
+    timeoutMs: 15000,
+  })
+  if (!result.ok) {
+    const detail = String(result.output || '').trim() || 'git remote 执行失败'
+    throw httpError(400, '无法读取远程仓库：' + detail)
+  }
+  const map = new Map()
+  for (const line of String(result.output || '').split(/\r?\n/)) {
+    const match = line.match(/^(\S+)\s+(.+)\s+\((fetch|push)\)$/)
+    if (!match) continue
+    const [, name, url, kind] = match
+    const entry = map.get(name) || { name, url: '', pushUrl: '' }
+    if (kind === 'fetch' && !entry.url) entry.url = url.trim()
+    if (kind === 'push' && !entry.pushUrl) entry.pushUrl = url.trim()
+    map.set(name, entry)
+  }
+  return [...map.values()].sort((a, b) => a.name.localeCompare(b.name))
+}
+
+async function setGitRemoteUrl(ctx, workspace, rawName, rawUrl) {
+  const name = normalizeRemoteName(rawName)
+  const url = normalizeRemoteUrl(rawUrl)
+  const remotes = await readGitRemotes(ctx, workspace)
+  const existing = remotes.find((item) => item.name === name)
+  if (existing && (existing.pushUrl || existing.url) === url) return remotes
+
+  const env = { ...process.env, GIT_TERMINAL_PROMPT: '0', LC_ALL: 'C' }
+  const run = (args) => spawnCollect(ctx, ['git', '-C', workspace.path, ...args], {
+    cwd: workspace.path,
+    env,
+    timeoutMs: 15000,
+  })
+  const result = await run(existing
+    ? ['remote', 'set-url', name, url]
+    : ['remote', 'add', name, url])
+  if (!result.ok) {
+    throw httpError(400, '设置远程仓库失败：' + (String(result.output || '').trim() || 'git 命令执行失败'))
+  }
+  if (existing) {
+    const pushResult = await run(['remote', 'set-url', '--push', name, url])
+    if (!pushResult.ok) {
+      throw httpError(400, '设置远程推送地址失败：' + (String(pushResult.output || '').trim() || 'git 命令执行失败'))
+    }
+  }
+  return await readGitRemotes(ctx, workspace)
+}
+
+async function readGlobalGitIdentity(ctx) {
+  const read = async (key) => {
+    const result = await spawnCollect(ctx, ['git', 'config', '--global', '--get', key], {
+      cwd: process.cwd(),
+      env: { ...process.env, GIT_TERMINAL_PROMPT: '0', LC_ALL: 'C' },
+      timeoutMs: 15000,
+    })
+    return result.ok ? String(result.output || '').trim() : ''
+  }
+  const [name, email] = await Promise.all([read('user.name'), read('user.email')])
+  return { name, email }
+}
+
+function normalizeIdentityName(value) {
+  const name = cleanLine(value, 200)
+  if (!name) throw httpError(400, '请填写 Git 用户名')
+  return name
+}
+
+function normalizeIdentityEmail(value) {
+  const email = cleanLine(value, 300)
+  if (!email || !/^[^\s@]+@[^\s@]+$/.test(email)) {
+    throw httpError(400, 'Git 邮箱格式无效')
+  }
+  return email
+}
+
+async function writeGlobalGitIdentity(ctx, name, email) {
+  const env = { ...process.env, GIT_TERMINAL_PROMPT: '0', LC_ALL: 'C' }
+  const write = async (key, value) => {
+    const result = await spawnCollect(ctx, ['git', 'config', '--global', key, value], {
+      cwd: process.cwd(),
+      env,
+      timeoutMs: 15000,
+    })
+    if (!result.ok) {
+      throw httpError(400, '保存 Git 身份失败：' + (String(result.output || '').trim() || 'git config 执行失败'))
+    }
+  }
+  await write('user.name', name)
+  await write('user.email', email)
+  return { name, email }
+}
+
+async function gitIdentityRoute(ctx, req) {
+  if (req.method === 'GET') {
+    return { ok: true, identity: await readGlobalGitIdentity(ctx) }
+  }
+  if (req.method !== 'POST') throw httpError(405, '仅支持 GET 或 POST')
+  const body = await readJsonBody(req)
+  const name = normalizeIdentityName(body.name)
+  const email = normalizeIdentityEmail(body.email)
+  await writeGlobalGitIdentity(ctx, name, email)
+  return { ok: true, identity: { name, email } }
+}
+
+async function readGitStatus(ctx, workspace) {
+  const result = await spawnCollect(ctx, ['git', '-C', workspace.path, 'status', '--porcelain=v2', '--branch'], {
+    cwd: workspace.path,
+    env: { ...process.env, GIT_TERMINAL_PROMPT: '0', LC_ALL: 'C' },
+    timeoutMs: 15000,
+  })
+  if (!result.ok) {
+    throw httpError(400, '无法读取仓库状态：' + (String(result.output || '').trim() || 'git status 执行失败'))
+  }
+  let branch = ''
+  let upstream = ''
+  let ahead = null
+  let behind = null
+  let dirty = 0
+  let detached = false
+  for (const line of String(result.output || '').split(/\r?\n/)) {
+    if (line.startsWith('# branch.head ')) {
+      const value = line.slice('# branch.head '.length).trim()
+      if (value === '(detached)') detached = true
+      else branch = value
+    } else if (line.startsWith('# branch.upstream ')) {
+      upstream = line.slice('# branch.upstream '.length).trim()
+    } else if (line.startsWith('# branch.ab ')) {
+      const match = line.match(/\+(\d+)\s+-(\d+)/)
+      if (match) {
+        ahead = Number(match[1])
+        behind = Number(match[2])
+      }
+    } else if (line && !line.startsWith('#')) {
+      dirty += 1
+    }
+  }
+  return { branch, upstream, ahead, behind, dirty, detached }
+}
+
+async function testRemoteRoute(ctx, req) {
+  const body = await readJsonBody(req)
+  const workspace = findWorkspace(ctx, body.workspaceId)
+  const remote = cleanLine(body.remote, 300)
+  const url = typeof body.url === 'string' ? body.url.trim() : ''
+  if (!remote && !url) throw httpError(400, '请先选择或填写远程仓库')
+  // 链接框有内容时优先测试它，方便在保存前验证刚改的地址。
+  const target = url ? normalizeRemoteUrl(url) : remote
+  if (!target || target.startsWith('-') || /[\s\u0000-\u001f]/.test(target)) {
+    throw httpError(400, '远程仓库无效')
+  }
+  const result = await spawnCollect(ctx, ['git', '-C', workspace.path, 'ls-remote', '--heads', target], {
+    cwd: workspace.path,
+    env: {
+      ...process.env,
+      GIT_TERMINAL_PROMPT: '0',
+      GIT_SSH_COMMAND: 'ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new',
+      LC_ALL: 'C',
+    },
+    timeoutMs: 30000,
+  })
+  const output = String(result.output || '').trim()
+  if (!result.ok) {
+    throw httpError(400, '远程连接失败：' + (output || 'git ls-remote 执行失败'))
+  }
+  const count = output ? output.split(/\r?\n/).filter(Boolean).length : 0
+  return { ok: true, count, output: output.slice(0, 4000) }
 }
 
 async function readGitBranches(ctx, workspace) {
@@ -478,7 +687,7 @@ function isNotGitRepositoryError(error) {
   return /not a git repository|不是 Git 仓库/i.test(String(error?.message || error || ''))
 }
 
-async function saveGitCredentials(ctx, workspace, all, usernameInput, tokenInput) {
+async function saveGitCredentials(ctx, workspace, all, usernameInput, tokenInput, workspaceIds = null) {
   const username = cleanLine(usernameInput, 200)
   const token = String(tokenInput || '').trim()
   if (username && !/^[A-Za-z0-9._@+-]+$/.test(username)) {
@@ -487,9 +696,27 @@ async function saveGitCredentials(ctx, workspace, all, usernameInput, tokenInput
   if (token && (token.length > 500 || /[\r\n]/.test(token))) {
     throw httpError(400, 'Git Token 格式无效')
   }
+  const registry = ctx.workspaceRegistry.list()
+  let targets
+  if (Array.isArray(workspaceIds)) {
+    const wanted = []
+    for (const raw of workspaceIds) {
+      const id = typeof raw === 'string' ? raw.trim() : ''
+      if (id && wanted.indexOf(id) < 0) wanted.push(id)
+    }
+    if (wanted.length === 0) throw httpError(400, '请选择至少一个工作区')
+    if (wanted.length > 50) throw httpError(400, '一次最多同步 50 个工作区')
+    const byId = new Map(registry.map((item) => [String(item.id), item]))
+    const missing = wanted.filter((id) => !byId.has(id))
+    if (missing.length > 0) throw httpError(400, '工作区不存在：' + missing.join(', '))
+    targets = wanted.map((id) => byId.get(id))
+  } else {
+    targets = all ? registry : [workspace]
+  }
+
   let fallbackCredential = null
   let fallbackHost = ''
-  if (all) {
+  if (all || Array.isArray(workspaceIds)) {
     try {
       const selectedDir = await readGitDirectory(ctx, workspace)
       const selectedFile = credentialFilePath(selectedDir)
@@ -504,7 +731,6 @@ async function saveGitCredentials(ctx, workspace, all, usernameInput, tokenInput
       }
     } catch {}
   }
-  const targets = all ? ctx.workspaceRegistry.list() : [workspace]
   const results = []
   for (const target of targets) {
     try {
@@ -651,7 +877,17 @@ async function gitCredentialsStateRoute(ctx, req) {
 async function gitCredentialsSaveRoute(ctx, req) {
   const body = await readJsonBody(req)
   const workspace = findWorkspace(ctx, body.workspaceId)
-  return { ok: true, ...await saveGitCredentials(ctx, workspace, body.all === true, body.username, body.token) }
+  return {
+    ok: true,
+    ...await saveGitCredentials(
+      ctx,
+      workspace,
+      body.all === true,
+      body.username,
+      body.token,
+      Array.isArray(body.workspaceIds) ? body.workspaceIds : null,
+    ),
+  }
 }
 
 async function gitCredentialsClearRoute(ctx, req) {
@@ -869,9 +1105,17 @@ async function saveRoute(ctx, req) {
   const data = await readStore()
   const previous = data.workspaces[workspace.path] || {}
   const config = normalizeConfig(body.config, previous)
+  const remoteUrl = typeof body.remoteUrl === 'string' ? body.remoteUrl.trim() : ''
+  if (remoteUrl) {
+    await setGitRemoteUrl(ctx, workspace, config.remote, remoteUrl)
+  }
   data.workspaces[workspace.path] = config
   await writeStore(data)
-  return { ok: true, config: publicConfig(config) }
+  let remotes = null
+  try {
+    remotes = await readGitRemotes(ctx, workspace)
+  } catch {}
+  return { ok: true, config: publicConfig(config), ...(remotes ? { remotes } : {}) }
 }
 
 async function runRoute(ctx, req) {
@@ -950,6 +1194,27 @@ async function handleRequest(ctx, req) {
   if (subpath === 'git-credentials/test') {
     if (req.method !== 'POST') throw httpError(405, '仅支持 POST')
     return { status: 200, body: await gitCredentialsTestRoute(ctx, req) }
+  }
+  if (subpath === 'git-identity') {
+    return { status: 200, body: await gitIdentityRoute(ctx, req) }
+  }
+  if (subpath === 'status') {
+    if (req.method !== 'GET') throw httpError(405, '仅支持 GET')
+    const workspaceId = url.searchParams.get('workspaceId')
+    if (!workspaceId) throw httpError(400, '缺少工作区参数')
+    const workspace = findWorkspace(ctx, workspaceId)
+    return { status: 200, body: { ok: true, status: await readGitStatus(ctx, workspace) } }
+  }
+  if (subpath === 'test-remote') {
+    if (req.method !== 'POST') throw httpError(405, '仅支持 POST')
+    return { status: 200, body: { ok: true, ...await testRemoteRoute(ctx, req) } }
+  }
+  if (subpath === 'remotes') {
+    if (req.method !== 'GET') throw httpError(405, '仅支持 GET')
+    const workspaceId = url.searchParams.get('workspaceId')
+    if (!workspaceId) throw httpError(400, '缺少工作区参数')
+    const workspace = findWorkspace(ctx, workspaceId)
+    return { status: 200, body: { ok: true, remotes: await readGitRemotes(ctx, workspace) } }
   }
   if (subpath === 'branches') {
     if (req.method !== 'GET') throw httpError(405, '仅支持 GET')
@@ -1166,12 +1431,18 @@ async function commitWorkspace(ctx, workspace, config) {
     env,
     timeoutMs,
   })
+  const scope = config.commitScope === 'tracked' || config.commitScope === 'staged' ? config.commitScope : 'all'
 
   const statusStep = await git(['status', '--porcelain'], 30000)
   const dirty = statusStep.ok && String(statusStep.output || '').trim() !== ''
   if (statusStep.ok) {
+    const scopeNote = scope === 'tracked'
+      ? '\n[已跟踪文件] 未跟踪的新文件不会提交。'
+      : scope === 'staged'
+        ? '\n[仅暂存] 只提交已暂存的内容。'
+        : ''
     statusStep.output = dirty
-      ? `发现未提交的改动：\n${String(statusStep.output).trim()}`
+      ? `发现未提交的改动：\n${String(statusStep.output).trim()}${scopeNote}`
       : '没有需要提交的改动。'
   }
   steps.push(statusStep)
@@ -1179,11 +1450,32 @@ async function commitWorkspace(ctx, workspace, config) {
 
   const commitMessage = await resolvePushCommitMessage(ctx, workspace, config)
   if (commitMessage.step) steps.push(commitMessage.step)
-  const addStep = await git(['add', '-A'], 120000)
-  steps.push(addStep)
-  if (!addStep.ok) return steps
 
-  const commitStep = await git(['commit', '-m', commitMessage.message], 120000)
+  if (scope !== 'staged') {
+    const addStep = await git(scope === 'tracked' ? ['add', '-u'] : ['add', '-A'], 120000)
+    steps.push(addStep)
+    if (!addStep.ok) return steps
+  }
+
+  const stagedStep = await git(['diff', '--cached', '--name-only'], 30000)
+  if (!stagedStep.ok) {
+    steps.push(stagedStep)
+    return steps
+  }
+  if (String(stagedStep.output || '').trim() === '') {
+    steps.push({
+      label: '检查暂存区',
+      command: '',
+      ok: true,
+      skipped: true,
+      output: '没有已暂存的改动。',
+    })
+    return steps
+  }
+
+  const commitArgs = ['commit', '-m', commitMessage.message]
+  if (config.signOff) commitArgs.push('--signoff')
+  const commitStep = await git(commitArgs, 120000)
   if (!commitStep.ok && commitStep.code === 1 && /nothing to commit|no changes added to commit|working tree clean/i.test(commitStep.output)) {
     commitStep.ok = true
     commitStep.skipped = true
@@ -1204,14 +1496,25 @@ async function pushWorkspace(ctx, workspace, config) {
 
   const statusStep = await git(['status', '--porcelain'], 30000)
   const dirty = statusStep.ok && String(statusStep.output || '').trim() !== ''
+  const stagedStep = await git(['diff', '--cached', '--name-only'], 30000)
+  if (!stagedStep.ok) {
+    steps.push(statusStep)
+    steps.push(stagedStep)
+    return steps
+  }
+  const staged = String(stagedStep.output || '').trim() !== ''
   if (statusStep.ok) {
-    statusStep.output = dirty
-      ? `发现未提交的改动：\n${String(statusStep.output).trim()}\n请先点击“提交”按钮，再推送。`
-      : '没有未提交的改动，直接推送本地已有提交。'
+    if (staged) {
+      statusStep.output = `发现已暂存但未提交的改动：\n${String(statusStep.output).trim()}\n请先点击“提交”按钮，再推送。`
+    } else if (dirty) {
+      statusStep.output = `工作区仍有未提交改动（不会包含在本次推送中）：\n${String(statusStep.output).trim()}`
+    } else {
+      statusStep.output = '没有未提交的改动，直接推送本地已有提交。'
+    }
   }
   steps.push(statusStep)
   if (!statusStep.ok) return steps
-  if (dirty) {
+  if (staged) {
     statusStep.ok = false
     statusStep.code = null
     statusStep.signal = null
@@ -1250,7 +1553,11 @@ async function pushWorkspace(ctx, workspace, config) {
     return steps
   }
 
-  const pushStep = await git(['push', '--', config.remote || DEFAULT_CONFIG.remote, target], 300000)
+  const pushArgs = ['push']
+  if (config.pushSetUpstream) pushArgs.push('-u')
+  if (config.pushFollowTags) pushArgs.push('--follow-tags')
+  pushArgs.push('--', config.remote || DEFAULT_CONFIG.remote, target)
+  const pushStep = await git(pushArgs, 300000)
   steps.push(pushStep)
   return steps
 }
