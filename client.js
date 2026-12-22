@@ -110,7 +110,7 @@ window.__ModuleLoader__.load({
 .pd-side-btn:disabled { opacity:.45; cursor:not-allowed; }
 .pd-side-btn.pd-side-active { border-color:var(--dsw-alias-brand-primary); color:var(--dsw-alias-brand-primary); }
 .pd-side-btn-label { white-space:nowrap; }
-.pd-task-badge { display:inline-flex; align-items:center; gap:5px; height:26px; padding:0 8px; border:1px solid var(--dsw-alias-border-l1); border-radius:999px; background:var(--dsw-alias-bg-layer-1); color:var(--dsw-alias-label-secondary); font:inherit; font-size:11px; white-space:nowrap; cursor:pointer; }
+.pd-task-badge { display:inline-flex !important; visibility:visible !important; opacity:1 !important; align-items:center; gap:5px; height:26px; padding:0 8px; border:1px solid var(--dsw-alias-border-l1); border-radius:999px; background:var(--dsw-alias-bg-layer-1); color:var(--dsw-alias-label-secondary); font:inherit; font-size:11px; white-space:nowrap; cursor:pointer; }
 .pd-task-badge:hover { border-color:var(--dsw-alias-brand-primary); }
 .pd-task-running { color:var(--dsw-alias-state-warn-primary); border-color:var(--dsw-alias-state-warn-primary); }
 .pd-task-done { color:var(--dsw-alias-state-success-primary); border-color:var(--dsw-alias-state-success-primary); }
@@ -1804,8 +1804,27 @@ window.__ModuleLoader__.load({
         const headerRef = useRef(null)
 
         const positionPanel = () => {
-          const anchor = badgeRef.current || headerRef.current
-          if (!anchor || typeof window === 'undefined') return
+          const header = headerRef.current
+          const badge = badgeRef.current
+          const headerRect = header ? header.getBoundingClientRect() : null
+          const badgeRect = badge ? badge.getBoundingClientRect() : null
+          // Prefer the visible actions container: the badge may be hidden by a
+          // custom theme, and a hidden badge measures 0x0, which would wrongly
+          // clamp the panel to the left edge.
+          const useBadge = !headerRect || (headerRect.width === 0 && headerRect.height === 0)
+          const anchor = useBadge ? (badge || header) : (header || badge)
+          if (!anchor || typeof window === 'undefined') {
+            if (typeof window !== 'undefined') {
+              const fallbackWidth = Math.max(280, Math.min(380, window.innerWidth - 24))
+              setPanelPos({
+                top: 80,
+                left: Math.max(12, window.innerWidth - fallbackWidth - 12),
+                width: fallbackWidth,
+                maxHeight: Math.max(180, Math.min(520, window.innerHeight - 96)),
+              })
+            }
+            return
+          }
           const rect = anchor.getBoundingClientRect()
           const width = Math.max(280, Math.min(380, window.innerWidth - 24))
           let left = Math.round(rect.right - width)
@@ -1819,7 +1838,13 @@ window.__ModuleLoader__.load({
           while (node && node !== document.body) {
             const className = typeof node.className === 'string' ? node.className : ''
             const classes = className.split(/\s+/)
-            if (classes.some((name) => name === 'header' || /_header$/.test(name))) {
+            const claudePart = typeof node.getAttribute === 'function'
+              ? (node.getAttribute('data-dsh-claude-part') || '')
+              : ''
+            if (
+              classes.some((name) => name === 'header' || /_header$/.test(name))
+              || claudePart.split(/\s+/).indexOf('conversation-header') >= 0
+            ) {
               headerBottom = node.getBoundingClientRect().bottom
               break
             }
@@ -1907,7 +1932,7 @@ window.__ModuleLoader__.load({
         const target = quick.workspaces.find((item) => item.id === quick.targetId)
         const running = quick.phase === 'running'
         const finished = quick.phase === 'done' || quick.phase === 'error'
-        const hasTask = Boolean(quick.targetId) && (running || finished)
+        const hasTask = running || finished
         const badgeLabels = TASK_BADGE_LABELS[quick.action] || {
           running: '任务中',
           done: '任务完成',
@@ -1955,13 +1980,37 @@ window.__ModuleLoader__.load({
                 ))
           : null
 
+        const badgeColor = quick.phase === 'done'
+          ? 'var(--dsw-alias-state-success-primary, #22c55e)'
+          : quick.phase === 'error'
+            ? 'var(--dsw-alias-state-error-primary, #ef4444)'
+            : 'var(--dsw-alias-state-warn-primary, #f59e0b)'
         const badge = hasTask ? h('button', {
           ref: badgeRef,
           type: 'button',
           className: `pd-task-badge pd-task-${quick.phase}`,
+          style: {
+            display: 'inline-flex',
+            visibility: 'visible',
+            opacity: 1,
+            alignItems: 'center',
+            gap: '5px',
+            height: '26px',
+            padding: '0 8px',
+            border: '1px solid ' + badgeColor,
+            borderRadius: '999px',
+            background: 'var(--dsw-alias-bg-layer-1, transparent)',
+            color: badgeColor,
+            fontSize: '11px',
+            lineHeight: 1,
+            whiteSpace: 'nowrap',
+            cursor: 'pointer',
+            flex: 'none',
+          },
           title: `${ACTION_LABELS[quick.action] || '操作'}：${targetTitle}`,
           'aria-label': `${ACTION_LABELS[quick.action] || '操作'}${running ? '进行中' : quick.phase === 'done' ? '完成' : '失败'}：${targetTitle}`,
           'aria-expanded': detailsOpen ? 'true' : 'false',
+          'aria-haspopup': 'dialog',
           onClick: () => {
             if (detailsOpen) {
               setDetailsOpen(false)
@@ -1970,7 +2019,17 @@ window.__ModuleLoader__.load({
             }
           },
         },
-          h('span', { className: 'pd-task-dot' }),
+          h('span', {
+            className: 'pd-task-dot',
+            style: {
+              display: 'inline-block',
+              width: '6px',
+              height: '6px',
+              flex: 'none',
+              borderRadius: '50%',
+              backgroundColor: badgeColor,
+            },
+          }),
           h('span', { className: 'pd-task-text' }, badgeText),
         ) : null
 
