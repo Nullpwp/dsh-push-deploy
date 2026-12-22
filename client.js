@@ -104,11 +104,11 @@ window.__ModuleLoader__.load({
 .pd-empty { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:26px 16px; border:1px dashed var(--dsw-alias-border-l1); border-radius:10px; color:var(--dsw-alias-label-secondary); font-size:12px; text-align:center; }
 .pd-spinner { width:14px; height:14px; flex:none; border-radius:50%; border:2px solid var(--dsw-alias-border-l2); border-top-color:var(--dsw-alias-brand-primary); animation:pd-spin .8s linear infinite; }
 @keyframes pd-spin { to { transform:rotate(360deg); } }
-.pd-header-actions { display:flex; align-items:center; gap:6px; position:relative; flex:none; }
-.pd-side-btn { display:inline-flex; align-items:center; justify-content:center; gap:4px; height:26px; padding:0 7px; border:1px solid var(--dsw-alias-border-l1); border-radius:6px; background:var(--dsw-alias-bg-layer-1); color:var(--dsw-alias-label-primary); font:inherit; font-size:11px; line-height:1; white-space:nowrap; cursor:pointer; }
-.pd-side-btn:hover:not(:disabled) { border-color:var(--dsw-alias-brand-primary); background:var(--dsw-alias-bg-layer-2); }
+.pd-header-actions { display:flex; align-items:center; gap:8px; position:relative; flex:none; }
+.pd-side-btn { display:inline-flex; align-items:center; justify-content:center; gap:5px; height:26px; padding:0 9px; border:0; border-radius:8px; background:var(--dsh-claude-chip, var(--dsw-alias-bg-layer-2)); color:var(--dsw-alias-label-primary); font:inherit; font-size:12px; font-weight:500; line-height:1; white-space:nowrap; cursor:pointer; transition:background-color .15s ease, color .15s ease; }
+.pd-side-btn:hover:not(:disabled) { background:var(--dsw-alias-interactive-bg-hover, var(--dsh-claude-chip, var(--dsw-alias-bg-layer-1))); }
 .pd-side-btn:disabled { opacity:.45; cursor:not-allowed; }
-.pd-side-btn.pd-side-active { border-color:var(--dsw-alias-brand-primary); color:var(--dsw-alias-brand-primary); }
+.pd-side-btn.pd-side-active { background:var(--dsw-alias-interactive-bg-hover, var(--dsh-claude-chip, var(--dsw-alias-bg-layer-2))); color:var(--dsw-alias-brand-primary); }
 .pd-side-btn-label { white-space:nowrap; }
 .pd-task-badge { display:inline-flex !important; visibility:visible !important; opacity:1 !important; align-items:center !important; justify-content:center !important; width:26px !important; height:26px !important; padding:0 !important; border:0 !important; border-radius:999px !important; background:transparent !important; color:var(--dsw-alias-label-secondary); font:inherit; cursor:pointer; flex:none; transition:background-color .15s ease; }
 .pd-task-badge:hover { background:var(--dsw-alias-interactive-bg-hover, var(--dsw-alias-bg-layer-2)) !important; }
