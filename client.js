@@ -194,7 +194,11 @@ window.__ModuleLoader__.load({
         throw new Error(text || `HTTP ${response.status}`)
       }
       if (!data || typeof data !== 'object') throw new Error('接口响应格式无效')
-      if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`)
+      if (!response.ok) {
+        const error = new Error(data.error || `HTTP ${response.status}`)
+        error.status = response.status
+        throw error
+      }
       if (data.ok === false && !Array.isArray(data.steps) && !Array.isArray(data.results) && !Array.isArray(data.workspaces)) {
         throw new Error(data.error || '请求失败')
       }
@@ -1793,6 +1797,8 @@ window.__ModuleLoader__.load({
         const items = Array.isArray(snapshotItems) ? snapshotItems : []
         const itemsRef = useRef(items)
         itemsRef.current = items
+        const currentWorkspaceId = activeWorkspaceId(sessionId, items)
+        const [gitWorkspace, setGitWorkspace] = useState({ id: '', state: 'checking' })
         const quick = useQuickActionState()
         const [detailsOpen, setDetailsOpen] = useState(false)
         const [panelPos, setPanelPos] = useState({ top: 56, left: 16, width: 360, maxHeight: 520 })
@@ -1870,6 +1876,32 @@ window.__ModuleLoader__.load({
         }, [quick.phase])
 
         useEffect(() => {
+          let cancelled = false
+          if (!currentWorkspaceId) {
+            setGitWorkspace({ id: '', state: 'not-git' })
+            return () => { cancelled = true }
+          }
+          setGitWorkspace({ id: currentWorkspaceId, state: 'checking' })
+          // /remotes only succeeds inside a Git work tree; use it as a light
+          // availability probe instead of loading every workspace's config.
+          request('GET', `/remotes?workspaceId=${encodeURIComponent(currentWorkspaceId)}`)
+            .then(() => {
+              if (!cancelled) setGitWorkspace({ id: currentWorkspaceId, state: 'git' })
+            })
+            .catch((error) => {
+              if (cancelled) return
+              const status = Number(error && error.status)
+              // 400 = not a Git repository, 404 = workspace removed. Keep the
+              // actions reachable for transient network/server failures.
+              setGitWorkspace({
+                id: currentWorkspaceId,
+                state: status === 400 || status === 404 ? 'not-git' : 'git',
+              })
+            })
+          return () => { cancelled = true }
+        }, [currentWorkspaceId])
+
+        useEffect(() => {
           const element = logRef.current
           if (element && detailsOpen) element.scrollTop = element.scrollHeight
         }, [detailsOpen, quick.log])
@@ -1932,6 +1964,7 @@ window.__ModuleLoader__.load({
         const running = quick.phase === 'running'
         const finished = quick.phase === 'done' || quick.phase === 'error'
         const hasTask = running || finished
+        const showButtons = gitWorkspace.state === 'git' && gitWorkspace.id === currentWorkspaceId
         const badgeLabels = TASK_BADGE_LABELS[quick.action] || {
           running: '任务中',
           done: '任务完成',
@@ -2071,9 +2104,11 @@ window.__ModuleLoader__.load({
           ? createPortal(panel, document.body)
           : panel
 
+        if (!showButtons && !hasTask && !detailsOpen) return null
+
         return h('div', { ref: headerRef, className: 'pd-header-actions' },
-          button('commit', CommitIcon, '提交'),
-          button('push', PushIcon, '推送'),
+          showButtons ? button('commit', CommitIcon, '提交') : null,
+          showButtons ? button('push', PushIcon, '推送') : null,
           badge,
           panelNode,
         )
