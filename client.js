@@ -117,17 +117,20 @@ window.__ModuleLoader__.load({
 .pd-task-error { color:var(--dsw-alias-state-error-primary); border-color:var(--dsw-alias-state-error-primary); }
 .pd-task-pop.pd-task-running, .pd-task-pop.pd-task-done, .pd-task-pop.pd-task-error { color:var(--dsw-alias-label-primary); }
 .pd-task-dot { width:6px; height:6px; flex:none; border-radius:50%; background:currentColor; }
+.pd-task-badge.pd-task-running .pd-task-dot, .pd-task-pop.pd-task-running .pd-task-dot { background:var(--dsw-alias-state-warn-primary); }
+.pd-task-badge.pd-task-done .pd-task-dot, .pd-task-pop.pd-task-done .pd-task-dot { background:var(--dsw-alias-state-success-primary); }
+.pd-task-badge.pd-task-error .pd-task-dot, .pd-task-pop.pd-task-error .pd-task-dot { background:var(--dsw-alias-state-error-primary); }
 .pd-task-running .pd-task-dot { animation:pd-task-pulse 1.2s ease-in-out infinite; }
 .pd-task-text { white-space:nowrap; }
 @keyframes pd-task-pulse { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:.35; transform:scale(.75); } }
-.pd-task-pop { display:flex; flex-direction:column; overflow:hidden; border:1px solid var(--dsw-alias-border-l1); border-radius:10px; background:var(--dsw-alias-bg-layer-1); color:var(--dsw-alias-label-primary); box-shadow:0 14px 38px rgba(0,0,0,.28); }
+.pd-task-pop { display:flex; flex-direction:column; overflow:hidden; border:1px solid var(--dsw-alias-border-l1); border-radius:var(--dsw-radius-lg, 10px); background:var(--dsw-specific-menu, var(--dsw-alias-bg-layer-1)); color:var(--dsw-alias-label-primary); box-shadow:var(--dsw-elevation-prominent, 0 14px 38px rgba(0,0,0,.28)); backdrop-filter:var(--dsw-menu-backdrop-filter, none); -webkit-backdrop-filter:var(--dsw-menu-backdrop-filter, none); }
 .pd-task-heading { display:flex; align-items:center; gap:7px; min-width:0; }
 .pd-task-headright { display:flex; align-items:center; gap:7px; flex:none; }
-.pd-side-head { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 12px; border-bottom:1px solid var(--dsw-alias-border-l1); background:var(--dsw-alias-bg-layer-1); }
+.pd-side-head { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 12px; border-bottom:1px solid var(--dsw-alias-border-l1); background:transparent; }
 .pd-side-title { font-size:13px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .pd-side-close { padding:0 4px; border:0; border-radius:4px; background:transparent; color:var(--dsw-alias-label-secondary); font-size:18px; line-height:22px; cursor:pointer; }
 .pd-side-close:hover { background:var(--dsw-alias-bg-layer-2); color:var(--dsw-alias-label-primary); }
-.pd-side-body { display:flex; flex-direction:column; gap:8px; padding:10px 12px; overflow:auto; min-height:0; }
+.pd-side-body { display:flex; flex-direction:column; flex:1 1 auto; gap:8px; padding:10px 12px; overflow:auto; min-height:0; }
 .pd-side-note { margin:0; font-size:11px; color:var(--dsw-alias-label-secondary); }
 .pd-side-msg { padding:7px 9px; border:1px solid var(--dsw-alias-border-l1); border-radius:6px; background:var(--dsw-alias-bg-layer-1); color:var(--dsw-alias-label-secondary); font-size:11px; }
 .pd-side-msg-error { color:var(--dsw-alias-state-error-primary); border-color:var(--dsw-alias-state-error-primary); }
@@ -140,8 +143,8 @@ window.__ModuleLoader__.load({
 .pd-side-ws-path { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:10px; color:var(--dsw-alias-label-secondary); word-break:break-all; }
 .pd-side-ws-meta { font-size:10px; color:var(--dsw-alias-label-secondary); word-break:break-all; }
 .pd-side-target { display:flex; flex-direction:column; gap:2px; padding:8px 9px; border:1px solid var(--dsw-alias-border-l1); border-radius:7px; background:var(--dsw-alias-bg-layer-1); }
-.pd-side-log { margin:0; max-height:240px; overflow:auto; padding:8px 9px; border:1px solid var(--dsw-alias-border-l1); border-radius:7px; background:var(--dsw-alias-bg-base); color:var(--dsw-alias-label-primary); font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:11px; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; }
-.pd-side-foot { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:8px; padding:8px 12px; border-top:1px solid var(--dsw-alias-border-l1); background:var(--dsw-alias-bg-layer-1); }
+.pd-side-log { margin:0; max-height:240px; overflow:auto; padding:8px 9px; border:1px solid var(--dsw-alias-border-l1); border-radius:7px; background:var(--dsw-alias-markdown-code-block, var(--dsw-alias-bg-base)); color:var(--dsw-alias-label-primary); font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:11px; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; }
+.pd-side-foot { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:8px; padding:8px 12px; border-top:1px solid var(--dsw-alias-border-l1); background:transparent; }
 @media (max-width:720px) { .pd-side-btn-label, .pd-task-text { display:none; } .pd-side-btn { width:26px; padding:0; } }
 @media (max-width:600px) { .pd-grid { grid-template-columns:1fr; } }
 @media (max-width:560px) { .pd-item { flex-direction:column; gap:8px; } .pd-item-text { flex:none; } .pd-item-control { width:100%; flex:none; justify-content:flex-start; } .pd-footer-actions { width:100%; justify-content:flex-end; } }
@@ -1807,7 +1810,22 @@ window.__ModuleLoader__.load({
           const width = Math.max(280, Math.min(380, window.innerWidth - 24))
           let left = Math.round(rect.right - width)
           left = Math.max(12, Math.min(left, window.innerWidth - width - 12))
-          const top = Math.round(rect.bottom + 8)
+
+          // Anchor below the host session header, not just the action buttons:
+          // the newer DSH header includes a tab row below the actions, and a
+          // popup opening at the buttons would cover those tabs.
+          let headerBottom = 0
+          let node = anchor
+          while (node && node !== document.body) {
+            const className = typeof node.className === 'string' ? node.className : ''
+            const classes = className.split(/\s+/)
+            if (classes.some((name) => name === 'header' || /_header$/.test(name))) {
+              headerBottom = node.getBoundingClientRect().bottom
+              break
+            }
+            node = node.parentElement
+          }
+          const top = Math.round(Math.max(rect.bottom, headerBottom) + 8)
           const maxHeight = Math.max(180, Math.min(520, window.innerHeight - top - 16))
           setPanelPos({ top, left, width, maxHeight })
         }
@@ -1968,7 +1986,7 @@ window.__ModuleLoader__.load({
             right: 'auto',
             width: `${panelPos.width}px`,
             maxHeight: `${panelPos.maxHeight}px`,
-            zIndex: 1200,
+            zIndex: 1400,
           },
         },
           h('div', { className: 'pd-side-head' },
