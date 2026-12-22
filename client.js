@@ -1667,21 +1667,42 @@ window.__ModuleLoader__.load({
       error: '',
       busy: false,
       startedAt: 0,
+      runId: 0,
     }
-    let quickActionState = { ...QUICK_ACTION_INITIAL }
-    let quickOpenToken = 0
+    // Task and panel state is keyed by workspace so separate workspaces can
+    // run concurrently and only their own header shows the completion dot.
+    const quickActionStates = new Map()
+    const quickOpenTokens = new Map()
     const quickActionListeners = new Set()
+    let quickRunSeq = 0
 
-    function getQuickActionState() {
-      return quickActionState
+    function quickActionKey(workspaceId) {
+      return String(workspaceId || '')
     }
 
-    function setQuickActionState(patch) {
-      const next = typeof patch === 'function' ? patch(quickActionState) : patch
-      quickActionState = { ...quickActionState, ...next }
+    function getQuickActionState(workspaceId) {
+      return quickActionStates.get(quickActionKey(workspaceId)) || QUICK_ACTION_INITIAL
+    }
+
+    function setQuickActionState(workspaceId, patch) {
+      const key = quickActionKey(workspaceId)
+      const previous = quickActionStates.get(key) || QUICK_ACTION_INITIAL
+      const next = typeof patch === 'function' ? patch(previous) : patch
+      quickActionStates.set(key, { ...previous, ...next })
       for (const listener of quickActionListeners) {
         try { listener() } catch {}
       }
+    }
+
+    function bumpQuickOpenToken(workspaceId) {
+      const key = quickActionKey(workspaceId)
+      const token = (quickOpenTokens.get(key) || 0) + 1
+      quickOpenTokens.set(key, token)
+      return token
+    }
+
+    function quickOpenTokenFor(workspaceId) {
+      return quickOpenTokens.get(quickActionKey(workspaceId)) || 0
     }
 
     function subscribeQuickAction(listener) {
@@ -1689,32 +1710,38 @@ window.__ModuleLoader__.load({
       return () => quickActionListeners.delete(listener)
     }
 
-    function useQuickActionState() {
-      const [state, setState] = useState(getQuickActionState)
-      useEffect(() => subscribeQuickAction(() => setState(getQuickActionState())), [])
-      return state
+    function useQuickActionState(workspaceId) {
+      const [, setVersion] = useState(0)
+      useEffect(() => subscribeQuickAction(() => setVersion((value) => value + 1)), [])
+      return getQuickActionState(workspaceId)
     }
 
     async function startQuickRun(nextAction, item, list) {
-      if (!item || getQuickActionState().busy) return
-      setQuickActionState({
+      if (!item) return
+      const key = quickActionKey(item.id)
+      if (getQuickActionState(key).busy) return
+      const startedAt = Date.now()
+      const runId = ++quickRunSeq
+      setQuickActionState(key, {
         action: nextAction,
         phase: 'running',
         workspaces: Array.isArray(list) ? list : [],
-        targetId: item.id,
+        targetId: key,
         log: `${BUSY_LABELS[nextAction] || '正在执行…'}\n`,
         message: '',
         error: '',
         busy: true,
-        startedAt: Date.now(),
+        startedAt,
+        runId,
       })
       try {
         const data = await request('POST', '/run', {
           workspaceId: item.id,
           action: nextAction,
         })
+        if (getQuickActionState(key).runId !== runId) return
         const ok = data.ok !== false
-        setQuickActionState({
+        setQuickActionState(key, {
           phase: ok ? 'done' : 'error',
           log: typeof data.log === 'string' && data.log
             ? data.log
@@ -1726,7 +1753,8 @@ window.__ModuleLoader__.load({
           busy: false,
         })
       } catch (caught) {
-        setQuickActionState({
+        if (getQuickActionState(key).runId !== runId) return
+        setQuickActionState(key, {
           phase: 'error',
           error: caught?.message || String(caught),
           busy: false,
@@ -1734,11 +1762,13 @@ window.__ModuleLoader__.load({
       }
     }
 
-    async function openQuickPanel(nextAction, sessionId, items) {
-      if (getQuickActionState().busy) return
-      const token = quickOpenToken + 1
-      quickOpenToken = token
-      setQuickActionState({
+    async function openQuickPanel(nextAction, sessionId, items, viewingWorkspaceId) {
+      const workspaceId = quickActionKey(
+        viewingWorkspaceId || activeWorkspaceId(sessionId, Array.isArray(items) ? items : []),
+      )
+      if (!workspaceId || getQuickActionState(workspaceId).busy) return
+      const token = bumpQuickOpenToken(workspaceId)
+      setQuickActionState(workspaceId, {
         action: nextAction,
         phase: 'loading',
         workspaces: [],
@@ -1748,41 +1778,41 @@ window.__ModuleLoader__.load({
         error: '',
         busy: false,
         startedAt: 0,
+        runId: 0,
       })
       try {
         const data = await request('GET', '/state')
-        if (token !== quickOpenToken) return
+        if (quickOpenTokenFor(workspaceId) !== token) return
         const all = Array.isArray(data.workspaces) ? data.workspaces : []
         const list = all.filter((item) => item.git !== false)
-        setQuickActionState({ workspaces: list })
-        const activeId = activeWorkspaceId(sessionId, Array.isArray(items) ? items : [])
-        const active = list.find((item) => item.id === activeId)
-        const activeButNotGit = !active && all.some((item) => item.id === activeId)
+        setQuickActionState(workspaceId, { workspaces: list })
+        const active = list.find((item) => String(item.id) === workspaceId)
+        const activeButNotGit = !active && all.some((item) => String(item.id) === workspaceId)
         if (active && canRunAction(nextAction, active)) {
-          if (token !== quickOpenToken) return
+          if (quickOpenTokenFor(workspaceId) !== token) return
           await startQuickRun(nextAction, active, list)
           return
         }
         if (activeButNotGit) {
-          setQuickActionState({
+          setQuickActionState(workspaceId, {
             phase: 'choose',
             message: '当前工作区不是 Git 仓库，无法使用提交/推送快捷操作。',
           })
         } else if (active) {
-          setQuickActionState({
+          setQuickActionState(workspaceId, {
             phase: 'choose',
             targetId: active.id,
             message: '该工作区还没有可用的远程仓库配置。',
           })
         } else {
-          setQuickActionState({
+          setQuickActionState(workspaceId, {
             phase: 'choose',
             message: '当前没有打开的工作区。请选择一个工作区开始。',
           })
         }
       } catch (caught) {
-        if (token !== quickOpenToken) return
-        setQuickActionState({
+        if (quickOpenTokenFor(workspaceId) !== token) return
+        setQuickActionState(workspaceId, {
           phase: 'error',
           error: caught?.message || String(caught),
         })
@@ -1799,7 +1829,8 @@ window.__ModuleLoader__.load({
         itemsRef.current = items
         const currentWorkspaceId = activeWorkspaceId(sessionId, items)
         const [gitWorkspace, setGitWorkspace] = useState({ id: '', state: 'checking' })
-        const quick = useQuickActionState()
+        const showButtons = gitWorkspace.state === 'git' && gitWorkspace.id === currentWorkspaceId
+        const quick = useQuickActionState(currentWorkspaceId)
         const [detailsOpen, setDetailsOpen] = useState(false)
         const [panelPos, setPanelPos] = useState({ top: 56, left: 16, width: 360, maxHeight: 520 })
         const [now, setNow] = useState(Date.now())
@@ -1807,6 +1838,7 @@ window.__ModuleLoader__.load({
         const panelRef = useRef(null)
         const logRef = useRef(null)
         const headerRef = useRef(null)
+        const lastWorkspaceRef = useRef(currentWorkspaceId)
 
         const positionPanel = () => {
           const header = headerRef.current
@@ -1902,6 +1934,22 @@ window.__ModuleLoader__.load({
         }, [currentWorkspaceId])
 
         useEffect(() => {
+          if (!showButtons) setDetailsOpen(false)
+        }, [showButtons])
+
+        useEffect(() => {
+          const previous = lastWorkspaceRef.current
+          lastWorkspaceRef.current = currentWorkspaceId
+          if (!previous || previous === currentWorkspaceId) return
+          const previousState = getQuickActionState(previous)
+          if (previousState.phase === 'loading' || previousState.phase === 'choose') {
+            if (previousState.phase === 'loading') bumpQuickOpenToken(previous)
+            setQuickActionState(previous, { ...QUICK_ACTION_INITIAL })
+          }
+          setDetailsOpen(false)
+        }, [currentWorkspaceId])
+
+        useEffect(() => {
           const element = logRef.current
           if (element && detailsOpen) element.scrollTop = element.scrollHeight
         }, [detailsOpen, quick.log])
@@ -1915,14 +1963,16 @@ window.__ModuleLoader__.load({
         }, [detailsOpen, quick.phase, quick.targetId])
 
         const closeDetails = () => {
-          if (getQuickActionState().phase === 'loading') quickOpenToken += 1
+          if (getQuickActionState(currentWorkspaceId).phase === 'loading') {
+            bumpQuickOpenToken(currentWorkspaceId)
+          }
           setDetailsOpen(false)
         }
 
         const clearTask = () => {
-          quickOpenToken += 1
+          bumpQuickOpenToken(currentWorkspaceId)
           setDetailsOpen(false)
-          setQuickActionState({ ...QUICK_ACTION_INITIAL })
+          setQuickActionState(currentWorkspaceId, { ...QUICK_ACTION_INITIAL })
         }
 
         useEffect(() => {
@@ -1944,12 +1994,12 @@ window.__ModuleLoader__.load({
         }, [detailsOpen, quick.phase])
 
         const trigger = (action) => {
-          if (getQuickActionState().busy) {
+          if (getQuickActionState(currentWorkspaceId).busy) {
             openDetails()
             return
           }
           openDetails()
-          void openQuickPanel(action, sessionId, itemsRef.current)
+          void openQuickPanel(action, sessionId, itemsRef.current, currentWorkspaceId)
         }
 
         const button = (action, Icon, label) => h('button', {
@@ -1964,7 +2014,6 @@ window.__ModuleLoader__.load({
         const running = quick.phase === 'running'
         const finished = quick.phase === 'done' || quick.phase === 'error'
         const hasTask = running || finished
-        const showButtons = gitWorkspace.state === 'git' && gitWorkspace.id === currentWorkspaceId
         const badgeLabels = TASK_BADGE_LABELS[quick.action] || {
           running: '任务中',
           done: '任务完成',
@@ -1988,15 +2037,26 @@ window.__ModuleLoader__.load({
               ? h('p', { className: 'pd-side-note' }, '没有可选的 Git 工作区。')
               : h('div', { className: 'pd-side-list' },
                   quick.workspaces.map((item) => {
-                    const enabled = !quick.busy && canRunAction(quick.action, item)
+                    const targetBusy = getQuickActionState(item.id).busy
+                    const enabled = !quick.busy && !targetBusy && canRunAction(quick.action, item)
                     return h('button', {
                       key: item.id,
                       type: 'button',
                       className: 'pd-side-ws',
                       disabled: !enabled,
-                      title: enabled ? `对 ${item.title} 执行${ACTION_LABELS[quick.action] || '操作'}` : '请先在设置页完成配置',
+                      title: enabled
+                        ? `对 ${item.title} 执行${ACTION_LABELS[quick.action] || '操作'}`
+                        : targetBusy
+                          ? '该工作区正在执行其他任务'
+                          : '请先在设置页完成配置',
                       onClick: () => {
-                        if (enabled) void startQuickRun(quick.action, item, quick.workspaces)
+                        if (!enabled) return
+                        if (String(item.id) !== String(currentWorkspaceId)) {
+                          bumpQuickOpenToken(currentWorkspaceId)
+                          setQuickActionState(currentWorkspaceId, { ...QUICK_ACTION_INITIAL })
+                          setDetailsOpen(false)
+                        }
+                        void startQuickRun(quick.action, item, quick.workspaces)
                       },
                     },
                       h('span', { className: 'pd-side-ws-title' }, item.title),
@@ -2078,7 +2138,7 @@ window.__ModuleLoader__.load({
               ? h('pre', { className: 'pd-side-log', ref: logRef }, quick.log || (running ? '正在执行…' : '没有日志输出。'))
               : null,
             running
-              ? h('p', { className: 'pd-side-note' }, '任务在后台执行；切换会话后标题栏仍会显示进度，关闭这个详情不会中断任务。')
+              ? h('p', { className: 'pd-side-note' }, '任务在后台独立执行；关闭这个详情不会中断，切换回本工作区仍可查看进度。')
               : null,
           ),
           (running || finished)
@@ -2104,11 +2164,11 @@ window.__ModuleLoader__.load({
           ? createPortal(panel, document.body)
           : panel
 
-        if (!showButtons && !hasTask && !detailsOpen) return null
+        if (!showButtons) return null
 
         return h('div', { ref: headerRef, className: 'pd-header-actions' },
-          showButtons ? button('commit', CommitIcon, '提交') : null,
-          showButtons ? button('push', PushIcon, '推送') : null,
+          button('commit', CommitIcon, '提交'),
+          button('push', PushIcon, '推送'),
           badge,
           panelNode,
         )
