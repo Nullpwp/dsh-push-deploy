@@ -142,7 +142,7 @@ window.__ModuleLoader__.load({
 .pd-side-ws-path { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:10px; color:var(--dsw-alias-label-secondary); word-break:break-all; }
 .pd-side-ws-meta { font-size:10px; color:var(--dsw-alias-label-secondary); word-break:break-all; }
 .pd-side-target { display:flex; flex-direction:column; gap:2px; padding:8px 9px; border:1px solid var(--dsw-alias-border-l1); border-radius:7px; background:var(--dsw-alias-bg-layer-1); }
-.pd-side-log { margin:0; max-height:240px; overflow:auto; padding:8px 9px; border:1px solid var(--dsw-alias-border-l1); border-radius:7px; background:var(--dsw-alias-markdown-code-block, var(--dsw-alias-bg-base)); color:var(--dsw-alias-label-primary); font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:11px; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; }
+.pd-side-log { margin:0; max-height:240px; overflow:auto; padding:8px 9px; border:1px solid var(--dsw-alias-border-l1); border-radius:7px; background:var(--dsw-alias-markdown-code-block, var(--dsw-alias-bg-base)); color:var(--dsw-alias-label-primary); font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:11px; font-weight:400; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; }
 .pd-side-foot { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:8px; padding:8px 12px; border-top:1px solid var(--dsw-alias-border-l1); background:transparent; }
 @media (max-width:720px) { .pd-side-btn-label { display:none; } .pd-side-btn { width:26px; padding:0; } }
 @media (max-width:600px) { .pd-grid { grid-template-columns:1fr; } }
@@ -2135,7 +2135,7 @@ window.__ModuleLoader__.load({
                 )
               : null,
             (running || finished)
-              ? h('pre', { className: 'pd-side-log', ref: logRef }, quick.log || (running ? '正在执行…' : '没有日志输出。'))
+              ? h('div', { className: 'pd-side-log', ref: logRef, role: 'log' }, quick.log || (running ? '正在执行…' : '没有日志输出。'))
               : null,
             running
               ? h('p', { className: 'pd-side-note' }, '任务在后台独立执行；关闭这个详情不会中断，切换回本工作区仍可查看进度。')
